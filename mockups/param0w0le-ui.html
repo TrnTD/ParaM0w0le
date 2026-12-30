@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParaM0w0le interface mock</title>
+<style>
+:root{color-scheme:light;
+  --ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --code:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+  --bg:#ecebf1;--panel:#fbfafd;--raise:#ffffff;--line:#d5d2de;--ink:#25232d;--soft:#625e6d;
+  --nose:#b8325a;--nose-ink:#ffffff;--nose-wash:#f8dfe6;
+  --earth:#cfccd9;--earth-todo:#e2e0e9;--earth-hot:#e39bb0;
+  --ok:#1c7465;--warn:#8a5a00;--bad:#b83214;
+  --add:#d9efe7;--del:#f9ded6;--focus:#2f62c9;
+}
+[data-theme=dark]{color-scheme:dark;
+  --bg:#211f27;--panel:#2a2831;--raise:#35323e;--line:#474351;--ink:#edebf2;--soft:#aba6b8;
+  --nose:#f291a8;--nose-ink:#2b1119;--nose-wash:#4a2c38;
+  --earth:#4d4959;--earth-todo:#34313d;--earth-hot:#97546a;
+  --ok:#74c9b5;--warn:#e5b557;--bad:#ff8b6b;
+  --add:#23443d;--del:#54302a;--focus:#8db4ff;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--ui);overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}
+ul{list-style:none}
+code,.code{font-family:var(--code);font-size:12px}
+.soft{color:var(--soft)}
+[hidden]{display:none!important}
+
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+
+/* Burp's own tabs, only here for context */
+.burp{display:flex;gap:18px;padding:5px 14px;overflow:hidden;white-space:nowrap;color:var(--soft);font-size:12px;border-bottom:1px solid var(--line)}
+.burp b{color:var(--ink);font-weight:600;box-shadow:0 6px 0 -4px var(--nose)}
+
+.top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650}
+.brand svg{width:30px;height:22px;display:block}
+.tabs{display:flex;gap:2px}
+.tabs button{border:0;background:none;padding:6px 12px;border-radius:5px;color:var(--soft)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--nose-wash);color:var(--ink);font-weight:600}
+.tabs .n{font-variant-numeric:tabular-nums;margin-left:4px}
+.top .end{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.speed{position:relative}
+#speed{font-variant-numeric:tabular-nums;min-width:176px;text-align:left}
+#speed b{font-weight:600}
+.pop{position:absolute;right:0;top:calc(100% + 6px);width:340px;max-width:calc(100vw - 28px);background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgb(20 17 26/.28);padding:14px 16px;z-index:5}
+.pop h2{font-size:14px;margin-bottom:8px}
+.pop .seg{margin-bottom:6px}
+.pop .r{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:0 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pop .r label{font-weight:600}
+.pop .r p{color:var(--soft);font-size:12px;grid-column:1}
+.pop .r .field{grid-column:2;grid-row:1/span 2;width:100%}
+.pop .r .sw{grid-column:2;grid-row:1/span 2;justify-self:end}
+.pop .eta{padding-top:10px;border-top:1px solid var(--line);color:var(--soft);font-variant-numeric:tabular-nums}
+
+.btn{border:1px solid var(--line);background:var(--raise);border-radius:5px;padding:5px 12px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--soft)}
+.btn.go{background:var(--nose);border-color:var(--nose);color:var(--nose-ink);font-weight:600}
+.btn.go:hover{filter:brightness(1.06)}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn[aria-pressed=true]{background:var(--earth-todo);border-color:var(--soft);font-weight:600}
+
+main{min-height:0;overflow:hidden}
+.view{height:100%;min-height:0}
+#v-apis{display:grid;grid-template-columns:var(--l,300px) 7px minmax(0,1fr) 7px var(--r,390px)}
+#v-findings{display:grid;grid-template-columns:minmax(0,1fr) 7px var(--f,500px)}
+.col{min-height:0;min-width:0;overflow:auto}
+.col:last-child{background:var(--panel)}
+.split{position:relative;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.split::after,.grip::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:3px;height:34px;border-radius:2px;background:var(--soft);opacity:.55}
+.split:hover,.split.on,.split:focus-visible{background:var(--nose)}
+.split:hover::after,.split.on::after,.grip:hover::after,.grip:focus-visible::after{background:var(--nose-ink);opacity:1}
+body.drag{user-select:none;cursor:col-resize}
+
+/* API list */
+.tg{padding:12px 12px 10px;position:sticky;top:0;background:var(--bg);z-index:1;border-bottom:1px solid var(--line)}
+.tg h2{font-size:15px;overflow-wrap:anywhere}
+.tl{display:flex;justify-content:space-between;color:var(--soft);font-variant-numeric:tabular-nums}
+.tg .track{height:6px;margin:6px 0 10px}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,116px);gap:6px}
+h2{font-size:13px;font-weight:650}
+.mt{font-size:11px;font-weight:650;color:var(--soft);width:46px;flex:none;display:inline-block}
+.q{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:6px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:6px 12px 6px 9px;border-left:3px solid transparent;font-variant-numeric:tabular-nums}
+.q:hover{background:var(--panel)}
+.q[aria-current=true]{background:var(--panel);border-left-color:var(--nose)}
+.q .path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q[aria-current=true] .path{font-weight:650}
+.q .ks{grid-column:2/4;font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .ks.on{color:var(--ink)}
+.got{color:var(--nose);font-weight:650;white-space:nowrap}
+#types{margin:14px 0 18px}
+#types h2{color:var(--soft);font-weight:500;margin-top:8px}
+.types{display:flex;flex-wrap:wrap;gap:0 28px}
+.types li{display:flex;gap:8px;padding:4px 0;border-bottom:2px solid transparent}
+.types li.on{border-color:var(--nose)}
+.types b.soft{font-weight:400}
+.also{margin-bottom:18px}
+.also button{border:0;background:none;padding:4px 6px;width:100%;text-align:left;border-radius:4px}
+.also button:hover{background:var(--raise)}
+.also button[aria-current=true]{background:var(--nose-wash);font-weight:600}
+.pick{max-height:170px;overflow:auto;border:1px solid var(--line);background:var(--raise);border-radius:5px;padding:5px 10px}
+.pick .mt{width:52px}
+
+/* attack */
+.attack{padding:14px 18px 24px}
+.a-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start;justify-content:space-between}
+.a-head h1{font-size:18px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.a-head .acts{display:flex;gap:6px}
+.prog{margin:16px 0 0}
+.prog .big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600}
+.prog .big span{font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:5px;background:var(--earth-todo);margin:8px 0;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--nose)}
+.track.idle i{background:var(--soft)}
+.prog p{color:var(--soft);font-variant-numeric:tabular-nums}
+.finds li{border-bottom:1px solid var(--line)}
+.fi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;width:100%;text-align:left;border:0;background:none;padding:12px 10px}
+.fi:hover{background:var(--panel)}
+.fi[aria-current=true]{background:var(--nose-wash)}
+.fi .nm{font:600 14px var(--code);overflow-wrap:anywhere}
+.fi .ds{color:var(--soft);max-width:68ch}
+.fi[aria-current=true] .ds{color:var(--ink)}
+.names td{cursor:default}
+.names .nm{font-family:var(--code);font-size:12.5px;overflow-wrap:anywhere}
+.names .hit{color:var(--nose);font-weight:650}
+
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-weight:500;color:var(--soft);padding:6px 10px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--panel)}
+tbody tr[aria-selected=true] td{background:var(--nose-wash)}
+td:first-child,th:first-child{padding-left:8px}
+td .name{border:0;background:none;padding:0;font:600 12.5px var(--code);text-align:left;overflow-wrap:anywhere}
+tr.fp td{color:var(--soft)} tr.fp .name{text-decoration:line-through}
+.sev{font-weight:600;white-space:nowrap}
+.sev::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;background:currentColor;transform:rotate(45deg) scale(.85)}
+.High{color:var(--bad)}.Medium{color:var(--warn)}.Low{color:var(--ok)}.Info{color:var(--soft)}
+.empty{padding:22px 0;color:var(--soft);max-width:56ch}
+
+/* inspector */
+.insp{padding:14px 16px 24px}
+.insp h1{font:650 17px/1.3 var(--code);overflow-wrap:anywhere}
+.insp .where{color:var(--soft);margin:2px 0 12px;overflow-wrap:anywhere}
+.insp .sum{font-size:14px;max-width:60ch}
+.insp .acts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.insp h2{margin-bottom:4px}
+.checks{margin-bottom:18px}
+.checks li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.checks b{font-weight:600;white-space:nowrap}
+.checks .y{color:var(--nose)}.checks .n,.checks .u{color:var(--soft);font-weight:400}
+.seg{display:flex;gap:2px;margin:0 0 8px}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:5px;color:var(--soft)}
+.seg button[aria-selected=true]{background:var(--nose-wash);color:var(--ink);font-weight:600}
+.http{font:12px/1.6 var(--code);background:var(--raise);border:1px solid var(--line);overflow:auto;margin:0;padding:8px 0;max-height:360px}
+.http div{padding:0 10px;white-space:pre;min-width:max-content}
+.http .p{background:var(--add)}.http .m{background:var(--del)}
+.http mark{background:var(--nose);color:var(--nose-ink)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.field{border:1px solid var(--line);background:var(--raise);border-radius:5px;padding:5px 9px;min-width:0}
+#v-findings .tw{padding:0 16px 20px}
+
+/* settings */
+#v-settings{overflow:auto}
+.set{max-width:860px;padding:14px 18px 40px}
+.set .filters{padding:0 0 8px;align-items:center;position:sticky;top:0;background:var(--bg);z-index:1;padding-top:4px}
+.set h2{font-size:15px;margin:22px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.row label{font-weight:600}
+.row p{color:var(--soft);max-width:66ch}
+.row .ctl{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.row.chg label::after{content:attr(data-chg);margin-left:8px;color:var(--nose);font-weight:500;font-size:12px}
+.row .field{width:150px}
+.sw{appearance:none;width:34px;height:19px;border-radius:10px;background:var(--earth);position:relative;margin:0;cursor:pointer;transition:background .12s}
+.sw::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;left:2px;top:2px;background:#fff;transition:left .12s}
+.sw:checked{background:var(--nose)}.sw:checked::after{left:17px}
+.sw.part{background:var(--soft)}.sw.part::after{left:9.5px}
+
+.pm{color:var(--soft);font-size:12px}
+.row p.pm{font-size:11.5px}.pm code{font-size:11px}
+.set>.lead{color:var(--soft);max-width:70ch;margin-bottom:6px}
+
+/* scans */
+#v-scans{display:grid;grid-template-columns:var(--k,360px) 7px minmax(0,1fr)}
+#v-scans .col:last-child{background:var(--bg)}
+.kg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 12px 6px}
+.kd{display:flex;align-items:center;gap:10px;padding-right:12px;border-left:3px solid transparent}
+.kd:hover,.kd[aria-current=true]{background:var(--panel)}
+.kd[aria-current=true]{border-left-color:var(--nose)}
+.kd button{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;border:0;background:none;text-align:left;padding:7px 0 7px 9px;font-variant-numeric:tabular-nums}
+.kd b{font-weight:500}.kd[aria-current=true] b{font-weight:650}
+.kd .own{grid-column:1;font-size:12px}
+.kd .sw{flex:none}
+#k-head h1{font-size:18px;font-weight:650}
+.kdsc{font-size:14px;max-width:66ch;margin-top:8px}
+.warn{color:var(--warn);max-width:66ch;margin-top:6px}
+#k-line{color:var(--soft);margin:8px 0 10px;max-width:70ch}
+.menu{position:fixed;z-index:8;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgb(20 17 26/.28);padding:6px;width:310px;max-height:calc(100dvh - 24px);overflow:auto}
+.menu h2{font-size:12px;font-weight:500;color:var(--soft);padding:7px 8px 2px}
+.mi{display:flex;align-items:center;gap:8px;border-radius:4px;padding-right:4px}
+.mi:hover{background:var(--nose-wash)}
+.mi label{flex:1;display:flex;gap:8px;align-items:baseline;padding:4px 8px;min-width:0}
+.mi input{accent-color:var(--nose);margin:0;transform:translateY(1px)}
+.mi small{margin-left:auto;color:var(--soft);font-size:11.5px;white-space:nowrap}
+.mi.no label{color:var(--soft)}
+.mi .btn{padding:1px 8px;font-size:12px}
+.menu .mt-h{font-size:13px;font-weight:650;color:var(--ink);padding:6px 8px 0}
+/* overview: one row per API, one column per scan */
+#ov-t{border-collapse:separate;border-spacing:0;width:auto}
+#ov-t th{vertical-align:bottom;white-space:normal;width:84px;min-width:84px;padding:6px 6px}
+#ov-t th:first-child,#ov-t td:first-child{position:sticky;left:0;background:var(--bg);width:auto;min-width:210px;z-index:1}
+#ov-t th button{border:0;background:none;padding:0;color:var(--ink);font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+#ov-t td{padding:2px 4px 2px 0}#ov-t tbody tr{cursor:default}#ov-t tbody tr:hover td{background:none}
+#ov-t tbody tr:hover td:first-child{background:var(--bg)}
+#ov-t .api{border:0;background:none;padding:4px 0;text-align:left;white-space:nowrap}
+.cell{width:100%;border:1px solid transparent;border-radius:4px;background:none;padding:4px 6px;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+.cell:hover:not(:disabled){border-color:var(--soft)}
+.cell.wait,.cell.run,.cell.done,.cell.hit{background:var(--raise);border-color:var(--line)}
+.cell.run{color:var(--ink);font-weight:650;border-color:var(--nose)}
+.cell.hit{color:var(--nose);font-weight:650;background:var(--nose-wash)}
+.steps{margin:0 0 18px;padding-left:20px}.steps li{padding:3px 0}
+
+/* log dock */
+.dock{background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-rows:auto auto minmax(0,1fr);height:220px;min-height:0}
+.dock.shut{height:auto!important}
+.dock.shut .grip,.dock.shut .lines,.dock.shut .lf{display:none!important}
+.grip{position:relative;height:8px;cursor:ns-resize;margin-top:-1px;touch-action:none}
+.grip::after{width:34px;height:3px}
+.grip:hover,.grip:focus-visible{background:var(--nose)}
+.dbar{display:flex;align-items:center;gap:8px;padding:5px 14px;flex-wrap:wrap}
+.lf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1}
+.lf .field{padding:3px 8px;font-size:12px}
+.lf .sp{flex:1}
+.last{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font:12px var(--code)}
+.lines{overflow:auto;padding:2px 0 8px;font:12px/1.65 var(--code)}
+.ln{display:grid;grid-template-columns:72px 62px minmax(0,190px) minmax(0,1fr);gap:10px;padding:0 14px}
+.ln:hover{background:var(--raise)}
+.ln span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln span:last-child{white-space:normal;overflow-wrap:anywhere}
+.ln time,.ln .src{color:var(--soft)}
+.ln .lv{font-weight:600}
+.Debug .lv,.Debug .msg{color:var(--soft)}.Warning .lv{color:var(--warn)}.Error .lv{color:var(--bad)}.Found .lv,.Found .msg{color:var(--nose)}
+.ln button{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgb(20 17 26/.55)}
+.dlg{padding:18px 20px}
+.dlg h1{font-size:18px;margin-bottom:2px}
+.dlg textarea{width:100%;height:112px;resize:vertical;font:12px/1.55 var(--code);margin-top:4px}
+.dlg .two{display:grid;grid-template-columns:1fr 2fr;gap:10px 28px;margin:16px 0 10px}
+#d-checks{columns:2;column-gap:20px}#d-checks legend{column-span:all}#d-checks .ck{break-inside:avoid}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.dlg fieldset{border:0;margin:0;padding:0;min-width:0}
+.dlg legend{font-weight:650;padding:0;margin-bottom:4px}
+.ck{display:flex;gap:8px;padding:3px 0;align-items:baseline}
+.ck input{accent-color:var(--nose);margin:0;transform:translateY(1px)}
+.ck .c{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
+.est{padding:10px 0;border-top:1px solid var(--line)}
+.err{color:var(--bad);min-height:19px}
+.dlg .foot{display:flex;justify-content:flex-end;gap:8px}
+
+.toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:9}
+.toast.on{opacity:1}
+
+@media (max-width:1180px){
+  #v-apis{grid-template-columns:var(--l,270px) 7px minmax(0,1fr);overflow:auto;align-content:start}
+  #v-apis .col{overflow:visible;min-height:auto}
+  #v-apis{grid-auto-rows:max-content}
+  #sp-r{display:none}
+  #sp-l{grid-row:1/span 2}
+  #v-apis #insp-a{grid-column:3;border-top:1px solid var(--line)}
+  #v-apis .col:first-child{grid-row:1/span 2}
+}
+@media (max-width:860px){
+  #v-apis,#v-findings,#v-scans{display:block;overflow:auto}
+  .col{border-bottom:1px solid var(--line);overflow:visible}
+  .split{display:none}
+  #v-apis .col:first-child,#v-scans .col:first-child{max-height:210px;overflow:auto}
+  .pop{right:auto;left:0}
+  .ln{grid-template-columns:62px 56px minmax(0,1fr)}.ln .src{display:none}
+  .dlg .two{grid-template-columns:1fr}
+  .top .end{margin-left:0}
+  .dock{height:170px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="burp" aria-hidden="true"><span>Dashboard</span><span>Target</span><span>Proxy</span><span>Intruder</span><span>Repeater</span><span>Logger</span><span>Organizer</span><span>Extensions</span><b>ParaM0w0le</b></div>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 30 22" aria-hidden="true"><path d="M2 20C2 8 8 2 15 2s13 6 13 18z" fill="var(--soft)"/><ellipse cx="15" cy="13" rx="4.2" ry="3.2" fill="var(--nose)"/><circle cx="9.6" cy="9.4" r="1.2" fill="var(--panel)"/><circle cx="20.4" cy="9.4" r="1.2" fill="var(--panel)"/><path d="M0 20.5h30" stroke="var(--soft)" stroke-width="2"/></svg>
+      ParaM0w0le
+    </div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" data-view="apis" aria-selected="true">APIs</button>
+      <button role="tab" data-view="scans" aria-selected="false">Scans<span class="n" id="n-kind"></span></button>
+      <button role="tab" data-view="findings" aria-selected="false">Findings<span class="n" id="n-find"></span></button>
+      <button role="tab" data-view="settings" aria-selected="false">Settings</button>
+    </div>
+    <div class="end">
+      <div class="speed"><button class="btn" id="speed" aria-expanded="false" aria-controls="pop"><b>Speed</b> <span id="rate"></span></button>
+        <div class="pop" id="pop" role="group" aria-label="Scan speed" hidden><h2>Scan speed</h2>
+          <div class="seg" id="sp-pre"><button data-pre="2,10,0">Gentle</button><button data-pre="8,50,0">Normal</button><button data-pre="20,0,0">Fast</button></div>
+          <div class="r"><label for="v-th">Threads</label><p>Each thread scans one API at a time.</p><input class="field" type="number" min="1" max="100" id="v-th" data-v="thread pool size"></div>
+          <div class="r"><label for="v-rps">Max requests per second</label><p>For the whole scan, all threads together. 0 means no limit.</p><input class="field" type="number" min="0" max="10000" id="v-rps" data-v="max requests per second"></div>
+          <div class="r"><label for="v-dl">Delay (ms)</label><p>How long each thread waits between requests.</p><input class="field" type="number" min="0" max="60000" id="v-dl" data-v="per-thread throttle"></div>
+          <div class="r"><label for="v-bo">Slow down on 429 or 503</label><p>Halves the speed when the server says it is overloaded.</p><input class="sw" type="checkbox" role="switch" id="v-bo" data-v="back off"></div>
+          <p class="eta" id="eta"></p></div></div>
+      <button class="btn" id="pauseall" aria-pressed="false">Pause scan</button>
+      <button class="btn" id="theme"></button>
+      <button class="btn go" id="new">Add APIs</button>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="v-apis">
+      <div class="col" id="apis"><div class="tg"><h2>api.example.com</h2><div class="tl"><span id="tg-sum"></span><span id="tg-pct"></span></div><div class="track" id="tg-track" role="progressbar" aria-label="Whole target" aria-valuemin="0" aria-valuemax="100"><i id="tg-bar"></i></div>
+        <div class="tf"><input class="field" id="ap-q" type="search" placeholder="Search APIs" aria-label="Search APIs"><select class="field" id="ap-f" aria-label="Show"><option value="">All</option><option value="found">With finds</option><option value="run">Running</option><option value="left">Not finished</option><optgroup label="Has this scan" id="ap-k"></optgroup></select></div></div><ul id="queue"></ul></div>
+      <div class="split" id="sp-l" role="separator" aria-orientation="vertical" aria-label="Resize API list" tabindex="0" title="Drag to resize, double-click to reset"></div>
+      <div class="col"><div class="attack" id="attack">
+        <div class="a-head"><div><h1 id="a-title"></h1></div><div class="acts"><button class="btn" id="a-run" aria-haspopup="dialog">Choose scans</button><button class="btn" id="a-pause"></button><button class="btn" id="a-stop">Stop</button></div></div>
+        <div class="prog"><div class="big"><span id="p-now"></span><span id="p-pct"></span></div><div class="track" id="p-track" role="progressbar" aria-label="Names tested" aria-valuemin="0" aria-valuemax="100"><i id="p-bar"></i></div><p id="p-sub"></p></div>
+        <div id="types"></div>
+        <div class="seg" role="tablist" aria-label="Results"><button role="tab" data-res="found" aria-selected="true"><span id="t-found"></span></button><button role="tab" data-res="names" aria-selected="false"><span id="t-names"></span></button></div>
+        <div id="r-found"></div>
+        <div id="r-names" hidden><div class="filters" style="padding:4px 0 8px"><input class="field" id="nm-q" type="search" placeholder="Was a name tested? Search it" aria-label="Search tested names" style="width:260px"><select class="field" id="nm-t" aria-label="Input type"></select></div><p class="soft" id="nm-why" style="margin-bottom:6px;max-width:72ch"></p><div class="tw" id="names"></div></div>
+      </div></div>
+      <div class="split" id="sp-r" role="separator" aria-orientation="vertical" aria-label="Resize details" tabindex="0" title="Drag to resize, double-click to reset"></div>
+      <aside class="col" id="insp-a" aria-label="Finding details"></aside>
+    </section>
+    <section class="view" id="v-findings" hidden>
+      <div class="col"><div class="filters"><input class="field" id="ff-q" type="search" placeholder="Search name or API" aria-label="Search findings"><select class="field" id="ff-sev" aria-label="Severity"><option value="">Any severity</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option></select><select class="field" id="ff-type" aria-label="Input type"><option value="">Any input type</option><option value="query">Query param</option><option value="header">Header</option><option value="cookie">Cookie</option><option value="body">Body param</option><optgroup label="Found by a check" id="ff-ck"></optgroup></select><button class="btn" id="ff-fp" aria-pressed="false">Show false positives</button><button class="btn" id="ff-exp">Export CSV</button></div><div class="tw" id="all-find"></div></div>
+      <div class="split" id="sp-f" role="separator" aria-orientation="vertical" aria-label="Resize details" tabindex="0" title="Drag to resize, double-click to reset"></div>
+      <aside class="col" id="insp-f" aria-label="Finding details"></aside>
+    </section>
+    <section class="view" id="v-scans" hidden>
+      <div class="col" id="kinds"><div id="k-list"></div></div>
+      <div class="split" id="sp-k" role="separator" aria-orientation="vertical" aria-label="Resize scan list" tabindex="0" title="Drag to resize, double-click to reset"></div>
+      <div class="col" id="k-col"><div id="ov" style="padding:14px 18px 40px"><h1 style="font-size:18px;font-weight:650">Every API and its scans</h1><p class="soft" style="max-width:76ch;margin:6px 0 10px">Click <b>Off</b> to add a scan to that API, or <b>Waiting</b> to take it off. Click a finished scan to see its results. A dash means the scan doesn't fit that API.</p><div class="filters" style="padding:0 0 10px"><button class="btn" id="ov-all" aria-pressed="false">Show scans that are off</button></div><div class="tw" id="ov-w"></div></div><div class="set" id="k-one"><div id="k-head"></div><p id="k-line"></p><div class="filters"><input class="field" id="k-q" type="search" placeholder="Search this scan's settings" aria-label="Search this scan's settings" style="width:220px"><button class="btn" id="k-chg" aria-pressed="false">Changed only</button><button class="btn" id="k-rerun">Run again on every API</button></div><p class="lead">A value you change here applies to this scan only. Speed, filters and reporting are shared by every scan and live in Settings.</p><div id="k-set"></div></div></div>
+    </section>
+    <section class="view" id="v-settings" hidden><div class="set"><p class="lead">Shared by every scan, unless a scan has its own value in the Scans tab.</p><div class="filters"><input class="field" id="s-q" type="search" placeholder="Search settings" aria-label="Search settings"><button class="btn" id="s-chg" aria-pressed="false">Changed only</button><button class="btn" id="s-reset">Reset all</button></div><div id="s-list"></div></div></section>
+  </main>
+  <section class="dock" id="dock" aria-label="Log">
+    <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Resize log" tabindex="0" title="Drag to resize, double-click to reset"></div>
+    <div class="dbar"><button class="btn sm" id="d-toggle" aria-expanded="true">Hide log</button>
+      <span class="last" id="last" hidden></span>
+      <div class="lf"><span id="lvls" style="display:flex;gap:4px;flex-wrap:wrap"></span>
+        <select class="field" id="l-scope" aria-label="Which APIs"><option value="">All APIs</option><option value="sel">Selected API</option></select>
+        <input class="field" id="l-q" type="search" placeholder="Search log" aria-label="Search log">
+        <span class="sp"></span>
+        <button class="btn sm" id="l-tail" aria-pressed="true">Follow newest</button><button class="btn sm" id="l-copy">Copy</button><button class="btn sm" id="l-clear">Clear</button><button class="btn sm" id="l-max" aria-pressed="false">Maximise</button></div></div>
+    <div class="lines" id="lines" tabindex="0" aria-label="Log lines"></div>
+  </section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-t"><form class="dlg" method="dialog" id="dform">
+  <h1 id="dlg-t">Add APIs to the scan</h1><p class="soft">Requests Burp has already seen on api.example.com that are not in the list yet.</p>
+  <div class="sec" style="margin-top:14px"><b>From the site map</b><button class="btn sm" type="button" id="d-all">Select all or none</button></div>
+  <div class="pick" id="d-apis"></div>
+  <label style="display:block;margin-top:14px"><b>Or paste a request</b><textarea class="field" id="d-req" spellcheck="false" style="height:64px" placeholder="GET /v2/example HTTP/2"></textarea></label>
+  <div class="two"><fieldset id="d-types"><legend>Guess hidden inputs</legend></fieldset><fieldset id="d-checks"><legend>Check for problems</legend></fieldset></div>
+  <p class="soft" style="margin-bottom:12px">Wordlists and other options come from each scan's settings in the Scans tab.</p>
+  <p class="est" id="d-est"></p><p class="err" id="d-err" role="alert"></p>
+  <div class="foot"><button class="btn" type="button" id="d-cancel">Cancel</button><button class="btn go" type="submit">Add and scan</button></div>
+</form></dialog>
+<div class="menu" id="menu" role="dialog" aria-label="Scans on this API" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="words" type="application/json">{"params":["id","user","account","number","order","no","doc","key","email","group","profile","edit","report","daemon","upload","dir","execute","download","log","ip","cli","cmd","file","document","folder","root","path","pg","style","pdf","template","php_path","select","role","update","query","name","sort","where","search","params","process","row","view","table","from","sel","results","sleep","fetch","keyword","column","field","delete","string","filter","dest","redirect","uri","continue","url","window","next","data","reference","site","html","val","validate","domain","callback","return","page","feed","host","port","to","out","show","navigation","open","preview","activity","content","access","admin","dbg","debug","grant","test","alter","clone","create","disable","enable","exec","load","make","modify","rename","reset","shell","utm_content","toggle","adm","cfg","config","action","_method","password","type","username","title","code","q","submit","token","message","t","c","mode","lang","p","status","start","charset","description","s","post","excerpt","login","comment","step","ajax","state","f","error","save","format","tab","offset","a","limit","do","plugin","theme","text","language","height","logout","pass","h","value","filename","year","version","subject","m","u","confirm","width","w","size","date","source","GLOBALS","op","method","uid","tag","category","target","ids","term","new","locale","author","paged","cat","msg","add","d","day","nonce","captcha","output","revision","i","xml","db","time","section","image","r","files","tags","users","send","updated","skips","n","check","orderby","num","import","prefix","fields","pwd","pid","month","module","parent","cancel","activate","checked","success","desc","case","remove","position","location","extra","count","b","rating","pass2","hostname","move","hash","dry","cid","body","src","level","generate","g","dbname","option","userid","sql","options","address","activated","action2","password2","pass1","meta","ID","deleted","act","e","taxonomy","ref","publish","secret","app","rememberme","country","phone","hidden","force","export","sticky","nickname","v","plugins","locked","command","returnUrl","item","amount","timestamp","server","signature","part","json","del","comments","visible","LoginForm","keywords","enabled","base","refresh","foo","y","media","info","guid","dt","x","testdata","list","visibility","User","thumb","stage","history","timezone","upgrade","menu","items","class","blog","link","end","dbhost","approved","stylesheet","sid","settings","postid","deactivate","closed","posted","noheader","ContactForm","tax","ss","inline","gid","attachments","added","replytocom","dismiss","clear","city","spam","request","all","sidebar","dbuser","checkbox","short","active","session","registration","hh","price","nsql","mm","loggedout","lastname","SMALLER","saved","rsd","ps","newcontent","mn","linkurl","jj","install","hidem","firstname","detached","color","clearsql","checkemail","BIGGER","aa","slug","remember","referrer","reason","o","note","referredby","l","deletepost","dbpass","attached","tid","testcookie","noredir","newcat","monthnum","metakeyinput","insertonlybutton","input","form","failure","down","deletemeta","deletecomment","context","backto","undismiss","sitename","service","resetheader","print","phperror","oitar","metavalue","metakeyselect","mail","liveupdate","linkcheck","deletebookmarks","changeit","answers","addmeta","trashed","fid","back","selection","mod","label","img","features","direction","uname","sidebars","hide","auth","untrashed","task","submitted","database","addnew","Submit","purge","notes","editwidget","removewidget","nrows","groups","disabled","zip","trash","repair","overwrite","referer","themes","mid","defaults","custom","ctype","widget","topic","main","js","blogname","untrash","unspammed","unspam","spammed","selectall","quantity","newuser","networkwide","invalid","index","function","screen","reply","lat","gender","find","display","directory","batch","alt","set","scrollto","fwidth","fheight","sub","same","rows","reauth","notify","confirmdelete","autosave","aid","vote","review","keys","destination","allusers","passwd","change","apage","allblogs","private","noapi","charsout","catslist","categories","up","subscribe","script","removeheader","pos","period","nocache","kill","columns","api","z","sortby","register","recovered","pagenum","last","event","customized","attachment","answer","welcome","timeout","scope","rid","result","public","payload","ns","mobile","css","align","what","rank","qqfile","max","createuser","background","avatar","alias","total","question","priority","days","cache","skin","schema","orientation","groupid","done","summary","skipped","range","go","dump","confirmation","CKEditorFuncNum","changes","ticket","pw","pointer","param","first","entry","drop","default","selected","popup","owner","nolog","nochange","length","goto","company","Comment","close","website","st","skip","restart","pages","node","localize","fname","except","Type","restore","profiler","previewed","password1","NewFolderName","lng","left","layout","k","fn","flag","doaction2","details","currency","copy","compare","broken","block","paper","line","jax","icon","flush","fileName","dl","controller","catid","PayerID","newname","flash","decomposition","confirmed","chromeless","bid","yes","weight","verify","values","run","route","replace","read","project","Post","PHPSESSID","nid","md5","map","logopng","listInfo","letter","hour","fullname","exclude","dbprefix","authors","zoom","userId","trigger","setting","rs","provider","package","operation","ok","object","mark","lid","invoice","insertonly","full","forum","err","doit","backup","ac","sent","phpThumbDebug","photo","interval","editor","echostr","channel","args","agree","WPLANG","userspage","usersearch","triggers","insert","inc","homepage","hello","func","duration","did","cookie","contact","chunk","apply","terms","tables","startdate","shortcode","scale","reverse","required","origin","indexes","identifier","hashed","fontcolor","databases","approve","advanced","webfile","urls","types","toggledisplay","subaction","sortorder","sign","sEcho","searchtype","saveasdraft","rss","recipient","prev","notice","njlowercolor","njform","njfontcolor","members","member","md5s","init","hs","headerimage","header","fontdisplay","finish","fax","engine","current","client","cc","callf","article","ver","ts","roles","region","raw","qid","old","nick","model","lon","lock","iDisplayLength","ext","expire","enddate","empty","chunks","album","userselect","userName","telephone","stats","saveauthors","right","revert","response","news","lname","images","highlight","frob","embed","denied","dccharset","contents","compress","Command","area","aim","accept","vid","unit","undeleted","thread","textinputs","textcolor","store","sqlite","showall","rsargs","reload","record","posts","pagenow","override","opt","opname","job","idx","help","groupname","filters","fileid","expand","entity","cp","clean","caption","apikey","verbose","var","tpl","topics","top","tablename","sSearch","sex","separator","scripts","rules","rt","rate","product","prepopulate","pgtIou","pgtId","pgsql","permissions","oracle","oldpass","mssql","modules","labels","get","foldername","family","delimiter","CurrentFolder","choice","box","autologin","age","again","actions","wysiwyg","word","userID","unsort","uninstall","unfoldmenu","support","startDate","standalone","since","score","runtests","regex","published","proxy","points","phrase","oldpassword","oid","noajax","newpassword","newName","minute","mac","langCode","iDisplayStart","genre","From","font","emails","eid","dst","device","demo","deletefile","cropDetails","connection","collation","cms","attributes","attribute","as","adduser","zone","zipcode","words","viewtype","usr","To","ssl","single","sendmail","protocol","phpinfo","perpage","newsletter","newsid","names","Name","min","logoutRequest","logo","interface","frequency","firstName","dbName","criteria","by","button","break","bg","ban","authorize","artist","allow","un","stripeToken","resize","replyto","remote","random","products","pic","perms","parentid","original","opener","namespace","mime","loc","lastName","jabber","global","forums","foo1","FileName","endpoint","Email","detail","descr","deny","delall","customer","copyright","compression","collection","address2","yim","week","unsubscribe","truncate","tableName","speed","sortOrder","sig","share","servername","sections","room","resource","req","qty","perm","orderid","operator","noconfirmation","newFileName","makedoc","license","graph","frame","duplicate","discount","created","clearcache","CKEditor","auto","after","about","wsdl","video","uploaded","unban","thumbnail","subtitle","stop","startIndex","sorttype","snippet","silent","sessionid","sequence","sender","searchTerm","sd","sc","rule","reg","redir","quote","prune","productid","popupurl","popuptitle","pageid","oc","nom","newpass","memo","maxResults","iSortingCols","gateway","for","feedback","fcksource","extension","draft","dev","deleteall","csv","business","board","address1","addr","addgroup","who","unread","ttl","temp","tagid","sure","subpage","stat","showThumbs","setup","res","queryType","postcode","permission","pending","pattern","passkey","nr","match","jsonp","itemid","invites","invite","foo6","foo2","filetype","fc","encoding","enc","em","element","discard","delay","def","dbpassword","currentFolder","course","commit","cols","challenge","call","branch","blogid","banned","array","archive","web","unlock","uniqid","txt","twitter","todo","threadid","team","system","storage","STATUS","sites","rollback","resettext","repeat","rem","receiver","rebuild","rebroadcast","re","quality","qq","Profile","privileges","primary","poll","Password","parameters","os","orderbydate","opauth","messages","maintenance","long","links","ignore","handler","forward","fileext","endDate","driver","docroot","deletepage","d2","cron","control","configure","conditions","Collation","codepress","chart","bitrate","barcode","AuthItemForm","assign","adminpass","write","watch","switch","subtype","street","str","siteurl","shipping","salt","rev","returnto","repo","rel","RegistrationForm","r2","pre","player","place","pk","person","permalink","pc","payment","pagename","other","openid","notifications","nojs","newPassword","newdir","network","multi","mailbox","lowercase","layer","jsoncallback","itemName","isbn","iid","grade","game","expires","expiration","encode","edited","dropped","domains","dept","dbtype","conf","col","cname","char","browse","bio","banner","balance","asc","anonymous","announcement","xmldump","UserRecoveryForm","UserLogin","UserChangePassword","USER","updates","tx","tweet","trust","track","topicid","tool","timeformat","tb","step2","ssid","sendto","season","Search","schedule","scan","sa","repassword","reinstall","realname","radius","px","proxyuser","ProfileField","pmid","pm","picture","paymentType","param2","nopass","newfolder","mysql","multiple","Message","longitude","logtype","loader","latitude","languages","join","ipaddress","instance","iframe","id2","hours","home","groupId","gallery","ftp","friends","footer","fld","fieldtype","feature","fail","explain","episode","email2","EaseTemplateVer","distance","dirname","depth","delfile","decode","dbport","crop","cost","connect","confirmpassword","com","co","chk","child","categoryid","Body","birthdate","begin","before","BackURL","avatars","autofocus","authenticate","at","aname","agreement","adminname","activkey","xajax","viewonline","unwatch","ui","typeid","th","templateid","targets","tagged","sw","super","subname","subform","subdir","strings","strict","statistics","starttime","spec","sord","snapshot","side","sh","serial","second","rewrite","retry","realm","rand","profiling","previous","preset","poster","policies","pn","platform","placement","pin","pID","php","parentID","pagination","pagesize","p2","p1","oldPassword","name2","msn","moved","monitor","migrate","merge","maxage","mask","manufacturer","ls","loginname","ld","Lang","kid","include","idSelect","hook","goback","fs","frontpage","fontsize","filepath","Filename","filecontent","featured","fav","failed","extend","eventId","eventid","endtime","editid","div","delivery","dbUser","dbsize","dbPassword","DATA","dashboard","cursor","container","component","compact","colors","collapse","characters","ch","cats","cart","calendar","C","browser","brand","birthday","bcc","attr","apps","ad","zid","xajaxargs","which","warned","venue","uuid","usuario","usesubform","unique","undelete","uids","tz","torrent","titles","templates","templatename","targetid","TableList","syear","svg","suser","suffix","subtotal","submitorderby","submitoptions","State","staff","special","sortBy","sorder","sname","sm","sitemap","siteid","simpledb","signin","sidx","sID","ShowFunctionFields","shoutbox","sec","sample","revokeall","resume","resetpasskey","regenerate","recursive","recover","recipients","receipt","quota","quiet","queue","publisher","progress","program","problem","postsperpage","postId","pollid","playlist","paymentAmount","passphrase","pagetitle","pageSize","pageno","pageID","padding","otp","onserver","obfuscate","newvalue","newDir","mongo","moderator","modal","mimetype","mID","ma","lst","loop","lookup","loggedin","lastID","issue","intro","in","idp","head","handle","gz","groupID","gift","gID","funcs","fulltext","folderid","flags","fill","fieldname","feedurl","feeds","errors","entries","elastic","dontlimitchars","donor","dob","displayname","disp","des","department","delmarked","dbusername","dbstats","dateformat","crypt","credit","createview","cpu","cover","coppa","contentType","complete","Comments","commentid","cID","catorder","book","authkey","attach","articles","appname","appid","append","and","analyze","agreed","agent","adress","adminmail","addfolder","addcomment","accountid","y2","x2","WriteTags","with","wipe","why","wctx","vp","videoType","vcode","vbrmethod","userrole","userpass","Username","useremail","userdata","unsynchronizedtags","unstick","unsecuresubmit","unbookmark","ua","utm_source","utm_campaign","utm_medium","utm_term","typ","tv","tree","transfer","trackzero","TracksTotal","tracknoalbum","trackinalbum","Track","trace","tot","torrentid","Toolbar","TOKEN","todate","titlefeat","tipo","thumbs","tel","tc","tagtypes","tagname","TagFormatsToWrite","synchronizetagsfrom","sum","subdomain","stype","stub","struct","stock","stick","static","srv","split","sp","sn","smtp","sku","Skin","signout","showwysiwyg","showtagfiles","ShowMD5","showfiles","shadow","selector","securesubmit","searchtext","searchKey","savemode","saveid","saveField","SAMLResponse","samemix","rpp","rolename","rights","returnURL","returnurl","restrict","resolve","rescanerrors","reorder","renamefileto","reminder","rememberMe","relative","recent","realName","radio","quickmod","qa","pw2","psubmit","properties","projects","proceed","privacy","pretty","pname","phase","persistent","permanent","percent","pay","PASSWORD","passwd2","partial","paid","orderId","oID","npassword","notmodrewrite","notapache","nonemptycomments","noalert","newUser","newscan","newpw","newpass2","newpage","newfile","msgid","mrpage","more","money","moduleName","mlpage","mkdir","missingtrackvolume","minutes","minor","mensaje","md5datadupes","manager","m3utitle","m3ufilename","m3uartist","m3u","longurl","logs","Login","ln","lists","listid","listdirectory","linktype","lines","like","lib","KEY","itemType","itemId","isAjax","int","initial","grp","groupName","GenreOther","genredistribution","Genre","fullfolder","framed","formName","formid","formatdistribution","foldmenu","flip","fixid3v1padding","filetypelist","filesize","filenamepattern","filelist","fileextensions","fieldValue","fieldName","fieldid","fID","feid","extended","extAction","existing","ex","events","eventName","errorswarnings","encoderoptionsdistribution","encodedbydistribution","emptygenres","emailAddress","emailaddress","edituser","dp","displayName","disallow","dirs","dictionary","deleteid","defaultValue","deadfilescheck","deactivated","dd","dbType","dates","ctf","createdb","Country","correctcase","copied","cookies","convert","contactname","confirmPassword","configuration","condition","cluster","CKFinderFuncNum","CKFinderCommand","chmod","children","chat","cep","cd","cb","catname","catID","CardType","caching","bookmark","bodytext","bgcolor","baseurl","bar","autofixforcesource","autofixforcedest","autofix","authtype","audiobitrates","assignment","artisttitledupes","application","APICpictureType","ans","announce","anchor","amt","always","adv","addusers","accessType","y1","xrds","x1","wrap","work","way","warning","votes","vn","views","videoid","verifypeer","verifyhost","vendor","varValue","varName","variant","variable","utmr","utmp","utmdebug","utmac","uses","userEmail","use","uporder","updatedb","unbansubmit","ult","ul2","ul","UA","u2","u1","type2","txtDescription","transaction","tracker","tos","torrentsperpage","topicsperpage","toboard","Title","timeframe","tID","textarea","testing","testemail","tbl","tasks","taglist","Tag","tableprefix","tableId","t2","t1","survey","surname","supportfor","subtab","subscription","submit1","subj","styles","storyid","step1","stay","Status","start2","standard","span","so","smtpPort","smiley","slogan","slide","sitetitle","signatures","SID","showqueries","showpage","shout","sha1","sf","severity","sesskey","sessidpass","series","sectionid","searchText","searchid","searchField","sdb","sday","scheme","scene","scenario","savesettings","savepms","savefile","saveData","Save","sandbox","rotatefile","rotate","roleid","rn","revoke","returnID","resync","restock","resolution","resizetype","resizefile","resetkey","resend","requestid","reportid","renamefile","renameext","removeall","release","relation","recurring","RecordingUrl","recordid","reasontype","race","qs","push","pub","province","protection","property","pref","predefined","pp","play","plan","pl","ping","pf","permerror","passw","PASS","PaRes","parameter","organization","org","orderBy","online","oldusername","oldpwd","older","objects","nowarn","notification","newpw2","NEWPASS","newlang","nav","myEditor","modname","modeextension","modcomment","metric","memberName","maxwidth","matchtype","mapping","mandatory","ls2","local","lightbox","levels","langID","L","kick","karma","j","Itemid","isDuplicate","iphone","ipexclude","invitecode","inv","interests","interest","ins","inputH","industry","incldead","importance","imgurl","imgpath","IMG","imageid","ident","id1","Id","icq","href","hostid","hl","hit","headline","heading","HeaderHexBytes","goodfiles","Generate","ft","fragment","forumid","foreign","followup","fm","fldr","fileType","filetotal","fileID","fg","fCancel","facebook","extUpload","extTID","extMethod","expiry","example","errorCode","eol","entityid","encoded","emphasis","emailnotif","elements","edition","editing","editfile","editaction","dupfiles","donated","doinstall","docid","dlt","dl2","direct","dip","Digits","dict","delid","deletepms","deleteImage","decoded","datetime","dateStart","dateEnd","date2","datatype","cut","currencyCodeType","ct","csrf","cs","cPath","courses","coupon","controllers","content1","contacts","contactid","conn","commentId","cod","cm","clientid","clearLogs","classification","chosen","channelmode","chanid","chan","Category","campaign","callerid","caller","cached","bulk","bucket","boards","blogusers","blogs","billing","bID","bib","bbconfigloc","base64","bansubmit","badfiles","authorID","attempt","arguments","anon","angle","alpha","alert","albumid","ageverify","agb","afilter","adminpassword","adminid","adminemail","AddAuthItemForm","activation","actionfile","Action","acceptpms","accepted","abstract","abort","a2","zoneid","youtube","yourname","wwname","wmax","wiki","widgets","Widget","whitelist","wait","voucher","vol","vl","visualizationSettings","viewName","viewname","via","Version","varname","variables","validator","valid","utype","utf8","usort","Users","USERNAME","url1","URL","uploadpos","Upload","Update","upc","until","unset","unselectall","unpublished","undo","u9","u8","u7","u6","u50","u5","u49","u48","u47","u46","u45","u44","u43","u42","u41","u40","u4","u39","u38","u37","u36","u35","u34","u33","u32","u31","u30","u3","u29","u28","u27","u26","u25","u24","u23","u22","u21","u20","u19","u18","u17","u16","u15","u14","u13","u12","u11","u10","txtEmail","trid","transactionID","trackusers","totalProductCount","topicID","tokens","times","timer","timelimit","thumbnails","throttle","themename","testmethods","taskid","targetboard","tac","tableFields","tabid","sys","sy","suspend","supplierID","subwdata","suburb","substruc","substep","submit2","sublogin","subjoin","subconst","subcat","subacc","student","STRUCTURE","structure","strReferrer","strProfileData","strId","strFormId","stream","steps","stdDateFilterField","stdDateFilter","station","startTime","startday","sserver","square","sqlquery","sq","spass","sound","sortKey","sortfield","sortDir","sort2","song","smonth","skype","singleout","signup","SignatureValue","Signature","showtemplate","showSource","ShowFieldTypesInDataEditView","showAll","shortname","shop","ship","searchType","searchterm","searchbox","searchaction","searchable","school","saveToFile","runQuery","ruleid","rp","round","Role","rmFiles","rm","rID","responsecompression","Reset","requiredData","requestKey","requestcompression","repopulate","removeVariables","removeID","removeid","removeAll","remark","relmodule","RelayState","regSubmit","RegisterForm","refid","referral","records","rec","reboot","rc","ratio","ratings","r1","quick","quest","queryPart","qtype","qr","purpose","pto","proxypwd","proxyport","proto","promote","probe","PRIVILEGES","printview","previewwrite","pressthis","prenom","posttext","pop","point","pms","pmnotif","plus","pkg","phpMyAdmin","phonenumber","phone2","phone1","pfrom","paypal","paste","passwrd","passwordConfirm","password3","partner","parked","parenttab","ParentID","param1","panel","pageTitle","PAGE","Page","pack","p2ajax","OutSum","OUTPUTFILETEXT","OUTPUT","orderNo","or","optimize","oldname","offline","occ","npw","np","nowarned","nombre","nn","nID","newuseremail","newtitle","newtext","newtag","newstatus","newpwd","NEWPRIVILEGES","newpassword2","newPass2","newpass1","newPass","NEWNAME","NEWHOST","newdid","NEWCHOICE","nb","name1","NAME","mytribe","mtime","mp","movie","movefile","mood","months","monitorconfig","modifier","modid","mirror","mhpw","metrics","methodpayload","membername","memberID","membergroups","mediaid","maxtime","markread","markdown","mailto","mailSubject","mailid","longtitle","logoff","loginguest","logid","locations","locationName","listPrice","linkname","limitTypes","lim","lID","legend","leap","lead","lcwidget","latest","languageID","labelName","keystring","keepHTML","keep","ItemId","itemID","itemCode","ipp","IP","invoiceid","InvId","intTimestamp","intDatabaseIndex","institution","installmode","inst","INSERTTYPE","initdb","INDEXTYPE","INDEXCOLUMNLIST","imaptest","IGNOREFIRST","if","idstring","idlist","hosts","HOST","hdnProductId","gzip","grid","GRANTOPTION","google","gold","gids","getInfos","GenerateForm","generated","fullsite","frontend","fromdate","formSubmit","FormbuilderTestModel","FORMAT","follow","folders","folderID","foffset","focus","fldName","filtertype","filterText","filterName","fileFormat","Fields","FIELDNAMES","field2","field1","fee","f2","EXPORTTABLE","exportImages","EXPORTDB","exception","exact","eventID","eval","endyear","en","email1","EMAIL","elementId","eids","education","editParts","Edit","ec","dtstart","dtend","downloadpos","downloaded","dname","dm","dlconfig","distinct","displayVisualization","director","directmode","dipl","difficulty","DeviceId","design","descending","desact","deluser","DELIMITER","deleteUsers","deletefolder","deldir","decline","dbms","DBLIST","dbase","dayDelta","date1","dataType","DATABASE","d1","cvv","customers","currentid","curr","curfile","cur","ctid","credits","createclass","cr","countryName","countryCode","counter","core","coords","contactName","connectt","conflict","configfile","completed","comp","commenttext","colours","colName","CollectionId","Cmd","clientcookies","clickedon","clicked","cleanup","CHOICE","chartSettings","chars","charge","channelName","channelID","changed","cf","cert","cdone","catId","card","canvas","campaignid","cal","cainfo","build","btn","breakdown","border","bool","blocks","blockid","blacklist","birthDate","binary","bi","bbox","banreason","bank","bandwidth","backend","autodeltime","autodel","autocomplete","authorName","authorized","AuthItem","AuthChildForm","atype","AttachmentName","AssignmentForm","Artist","Article","aoe","allrows","alli2","allDay","akey","ajxaction","ajaxRequest","aggregate","adminpwd","admid","addon","additional","ADAPTER","ACTION","ACCESSLEVEL","a1","3","1","png","ob","maxdays","aliases","SHIPTOZIP","SHIPTOSTATE","SHIPTOCOUNTRY","SHIPTOCITY","Delete","Address","zID","yeniyer","ww","wser","wq","wdir","vpn","voting","viewscount","verified","vPath","ux","ut","usrid","userspec","userpicpersonal","usefilename","urldown","uptime","uploadloc","upfile","ty","tradercap","todoAction","toaddress","toAdd","tmp","tickets","templateID","tarfile","sv","submitcollation","step4","step3","srcport","sqlf","shortcut","seqnum","searchlabel","searchip","searchClause2","searchClause","scheduled","sameall","rw","rto","rmdir","reveal","resetVoteCount","renamefolder","remoteserver","regval","regtype","regname","registre","redirection","readregname","qaction","pu","prog","prepare","preference","precmd","power","postgroup","postRedirect","pool","pmsg","pipi","pids","phpvarname","phpexec","phpev","passwrd2","passwrd1","pa","ox","overmodsecurity","orderdir","orderByColumn","onserverover","oldpasswrd","oldemail","obgz","newver","newdirectory","netmask","nere","mysqlpass","mx","msgs","mquery","moderators","mkfile","missing","mip","minage","menuHashes","mem","mbname","maxPlotLimit","mass","lngfile","ldap","kind","jump","it","ispublic","ipaddr","inside","immediate","imagesize","iStart","iLength","iColumns","hp","hname","guestname","gf","getfile","generalgroup","fromname","fixErrors","finished","filterCategory","filterAlert","fileperm","fileact","fedit","fdownload","fdelete","fchmod","fallback","eventDate","erorr","ephp","ep","env","enquiry","emailto","emailActivate","eheight","ef","editform","editfilename","ed","dup","dstport","dosyaa","dontFormat","dolma","doi","displayAllColumns","dirupload","dif","delregname","delim","deleteuser","deleteAccount","dc","dbu","dbsession","dbp","dbh","dateFormat","dataLabel","cy","customerid","customWhereClause","curl","curdir","criteriaValues","criteriaTables","criteriaSort","criteriaShow","criteriaSearchType","criteriaSearchString","criteriaRowInsert","criteriaRowDelete","criteriaRowAdd","criteriaColumnTypes","criteriaColumnOperators","criteriaColumnNames","criteriaColumnName","criteriaColumnInsert","criteriaColumnDelete","criteriaColumnCount","criteriaColumnCollations","criteriaColumnAdd","criteriaColumn","criteriaAndOrRow","criteriaAndOrColumn","createfolder","cpy","coppaPost","coppaFax","coord","cookiename","cookielength","contactId","con","community","columnsToDisplay","cn","cl","chmod0","checksum","changeusername","certificate","censortext","censortest","censorWholeWord","censorIgnoreCase","calname","calid","c99shcook","bug","brd","bport","boardurl","boardid","boardaccess","bgc","bday2","backuptype","backconnectport","backcconnmsge","backcconnmsg","appId","animate","allday","actionfolder","aclid","absolute","aPath","TYPE","SHIPTOSTREET","ProfileForm","Mohajer22","MD","M2","F","ER","Direction","CURRENCYCODE","A","zrecord","zpage","zonetxt","zonet","zonesub","yearend","yPath","xsrf","wstype","woeid","weekdays","webid","watermark","vv","vpassword","viewed","viewall","viewUsers","viewResults","viewOption","ver2","ver1","variations","usertype","userlength","userip","usergroup","userGroup","userEnableRecovery","usepost","used","upsql","uploadfile","uploadForm","updateRecordID","updateFileID","updateData","updateBiblioID","upd","upage","unzip","untilDate","unstable","unhideNavItem","uitype","ue","typE","txtCommand","txtAddComment","tvid","tt","transactionId","transStatus","transId","tpp","tp","totaltopics","topicseen","tools","toolbar","tok","timezonedetection","timeUnit","timeIncrement","ti","threshold","thankyou","tftp","tfid","tests","testmode","tempLoanID","te","taxid","tagvalue","tabs","sync","symlinktarget","symlink","supplierPlace","supplierPhone","supplierName","supplierFax","supplierEmail","supplierContact","supplierAccount","subsection","subscribed","subs","submitok","subjectType","subid","subfiles","subdom","subcategory","subact","strategy","strHtml","story","stories","statusID","states","startval","starts","stars","star","stUpload","ssi","sshport","ssearch","sqluser","sqlpass","sqlhost","spoiler","specialchars","specDetailInfo","spage","smtpusername","smtpport","smtppassword","smodule","sl","skid","siteName","showsc","shown","showh","showevent","showdupes","showUnhideDialog","showCheckbox","shared","shareWith","shareType","setMetrics","setDefault","sessionId","sesc","services","serverurl","servertype","servers","serverid","serveR","seriesTitle","serialID","seqNumber","seq","separate","selectedDoc","security","sect","searchin","searchby","searchString","searchName","searchId","sea","scid","scdir","scalingup","savemsg","saveandnext","saveZ","saveNclose","saveLogs","saveKardexes","salesrank","saction","runcmd","ruletype","ruledefgroup","ruledef","rssfeed","rowspage","rownumber","rowid","routines","routes","rmver","rminstall","returnaction","resultXML","reshares","resetpassword","reserved","reserveLimit","reserveItemID","reserveID","reserveAlert","resent","requireAgreement","reqType","reportsent","reports","reportView","reportContentType","replies","replaceWith","repeatable","ren","removesess","removeFines","remotefile","remipp","remail","relpathinfo","releasedate","relatedmodule","regularity","regexp","regDate","refurl","recvDate","recsEachPage","recoveryPassword","recordSep","recordOffset","recordNum","recaptcha","recapBy","reborrowLimit","ready","rback","rawfilter","ranking","ragename","rage","r4","quirks","quickReturnID","questionid","querY","qt","qindsub","qcontent","qact2","qact","publisherName","publisherID","publicUpload","ptype","ptID","pt","pruningOptions","proxypass","proxyhostmsg","protect","prop","projectid","projectID","progresskey","profiles","producttype","processed","pro","priceCurrency","pr","postto","postgroups","postfrom","postal","portalauth","popuptype","pod","plug","plain","placeName","placeID","pipe","phpini","phpcode","pftext","personal","pd","pb","paymentStatus","pause","passwords","passwd1","passlength","passWord","pasS","parentId","palette","pais","pageId","packageName","overrideID","outbox","ot","ordDate","optimization","opml","operations","opacHide","oldform","oldfilename","off","oauth","nzbpath","numbers","numExtended","null","ntp2","ntp1","noupdate","notsent","notificationType","notificationCode","noteid","notdeleted","notactivated","noredirect","noChangeGroup","nfid","nf","newowner","newgroupname","newf","newer","newemail","newdb","newWidth","newPassword2","newLoanDate","newHeight","newDueDate","newDirectory","nentries","myip","msgfield","ms","movieview","mountType","mountPoint","modulename","moduleid","modulePath","moduleDesc","modifiedSince","misc","minuteDelta","minus","mins","minimum","mini","microhistory","methodsig","memory","memberTypeName","memberTypeID","memberPostal","memberPhone","memberPeriode","memberPIN","memberNotes","memberFax","memberEmail","memberAddress","me","md5sum","md5sig","maxentries","maxUploadSize","matchword","matchuser","matchname","matchcase","massupload","marked","makenote","makedir","mailtxt","mailsub","mailing","magic","logging","logfile","logdefaultblock","logMeIn","locationID","loanStatus","loanSessionID","loanPeriode","loanLimit","loanID","listprice","listname","listing","listarea","listShow","link2","lineid","lifetime","library","len","leave","layoutType","layers","lasturl","lastmodified","lastid","lastQueryStr","languagePrefix","langName","labelDesc","labdef","kw","kstart","keyname","keydata","key2","key1","kb","k2","jupart","jufinal","joindate","iv","itemname","itemStatusID","itemStatus","itemSourceName","itemSource","itemSite","itemShares","itemCollID","itemAction","iso","isdescending","isPersonal","isPending","invitepage","inverse","inventoryCode","invcDate","installpath","installed","installdata","installbind","instName","inputSearchVal","inheritperm","inherit","indxtxt","indx","incspeed","inXML","inUsername","inPopUp","inPassword","inNewPass","imdbid","imdb","ie","idtype","idc","htaccess","hot","holiday","holDesc","holDateEnd","holDate","hideNavItem","hex","headers","harm","harddiskstandby","gx","guest","gtype","grouptype","groupreason","groupr","groupfilter","graphid","gracePeriode","grabs","gpack","googleplus","gmdName","gmdID","gmdCode","gmd","giveout","getupdatestatus","getstatus","getprogress","getactivity","getDropdownValues","geoOption","generic","gen","gameid","fu","ftpuser","fstype","front","fromsearch","fromemail","frequencyName","frequencyID","free","fp","forgot","foreignTable","foreignDb","forceRefresh","folderpath","flow","fldname","fldlength","fldlabel","flddecimal","fldType","fldPickList","fldLength","fldLabel","fldDecimal","fix","firstday","finishID","finesDesc","finesDate","fineEachDay","findString","fileurl","fileto","fileold","filenew","filename2","filefrom","fileframe","filecontents","fileURL","fileTitle","fileDir","fileDesc","fieldlabel","fieldType","fieldSep","fieldId","fieldEnc","fh","ffile","favicon","fam","external","extensions","exponent","expirationyear","expirationmonth","expDateYear","expDateMonth","expDate","exemplar","exe","exccat","evtitle","eta","errorstr","errormsg","errormail","errmsg","enroll","ends","endday","encryption","encrypted","encrypt","enclose","enableReserve","emailcomplete","emailId","editf","editable","editUserGroupSubmit","editUserGroup","eday","ecotax","dwld","due","dto","dos","documentID","doaction","doSearch","doImport","doExport","dnssec","dns2","dns1","dn","dmodule","disk","disablelocallogging","disabledBBC","dis","dirToken","dim","digest","dialog","dhcp","dfrom","df","depts","demolish","delsub","delrule","delrow","delgroup","deletesmiley","deleteip","deleteevent","deletecheck","deleteUserGroup","debet","dbserver","dbpw","dbid","dbPrefix","dbPort","dbHost","dayname","datetype","dateto","datefrom","dateReceived","dateExpected","dataurl","dataset","datadir","databaseloginpassword","databaseloginname","databasehost","dB","cw","cvv2Number","cvmodule","customfield","custid","cust","currentFolderPath","curpage","csid","crt","creditCardType","creditCardNumber","credentials","createpages","createmode","crdir","couponamount","counts","convertmode","conversation","conv","contest","contentTitle","contentPath","contentDesc","contbutt","contains","consumer","constraint","consoleview","confirmFinish","combine","columnIndex","color2","colltype","collTypeName","collTypeID","collType","codes","cmspassword","cmsadminemail","cmsadmin","cls","clientId","cleared","classOptions","claim","chvalue","chpage","chkagree","checkprivstable","checkprivsdb","checkout","checking","checkboxes","checkShares","checkReshare","check1","channels","changepassword","changecurrent","changeUserGroup","cfgval","cfgkey","categoryID","cardtype","cap","callbackPW","callNumber","calendarid","calcolor","bzipcode","buddies","btnSubmit","bstate","bridge","breadcrumb","bphone","boxes","box3","box2","box1","bootstrap","bomb","boardtheme","boardseen","boardprofile","blocklabel","blastname","bits","birthyear","birthmonth","binding","bill","biblioTitle","biblioID","bfirstname","beta","bemail","beginner","bcountry","bconfirmemail","bcity","bbc","baza","batchID","batchExtend","basedn","baddress2","baddress1","backupnow","backdrop","baba","autoupdate","automatic","authorityType","authPin","authList","audioFolder","asin","arg","arch","applicable","appkey","appeal","aop","animal","altmethodpayload","alterview","alsoDeleteFile","allsignups","allflag","allfiles","allboards","aliasid","algorithm","afterupload","aemail","adopt","adminuser","adminpass2","adminEnableRecovery","addcategory","addUserGroupSubmit","addUserGroup","addSpider","addReply","addMessage","addList","acttype","actors","actionName","acl","acct","accountnumber","accountname","abc","aID","WSDL","UserChangePassForm","UID","Test","Term","Tab","T","Submit1","Settings","SaveInSent","SORT","SHIPTOSTREET2","Review","ReturnUrl","RecordingDuration","Project","Product","PasswordResetForm","PasswordForm","Or","MenuItem","Menu","METHOD","Language","LOCALECODE","Issue","InstallForm","Group","ExpirationYear","ExpirationMonth","ERORR","DialCallStatus","DeviceType","DATE","D","Condition","CallSid","CVV","B","AudioPlayerSubmit","AudioPlayerReset","AccountNumber","zonefile","zipName","zhsd","yy","ystart","yellowtemp","yellowstales","yellowremfails","yellowrejects","yellowgetfails","yellowgessper","yellowfan","yellowdiscards","yellowavgmhper","years","yahoo","xxx","xx","xtype","xnum","xmode","xmldata","xjxmthd","xjxfun","xjxevt","xjxcls","xjxargs","xjxGenerateStyle","xjxGenerateJavascript","xhrLocation","xhprof","xdebug","wu","wstoken","writeSchema","wresult","wrcont","wpseo","wpnonce","wpas","workingdiR","workgroup","workflow","workerId","wordlist","wood","wlk","wli","withdraw","withCount","wins2","wins1","wins","wildcard","wikitext","wide","whw","whom","websiteId","webserver","webpage","webguiproto","webguiport","wbp","wbcp","warn","want","wakeall","wa","vuln","vrt","vpntype","vouchersyncusername","vouchersyncport","vouchersyncpass","vouchersyncdbip","vouchers","volume","void","vnutr","vlanprioset","vlanprio","vjcomp","villagename","viewweek","viewupgradelog","viewscope","viewMode","viewBag","videos","videopress","videoTitle","videoTags","videoId","videoDescription","videoCategory","vhostcontainer","vhid","vgrlf","versions","verse","verifycode","verification","verboselog","verb","vecdo","ve","vcheck","vbxsite","vbulletin","vbss","vbsq","vat","vars","variants","var2","var1","valor","validation","validateValue","validateId","ustsub","ustools","ustname","usrgroups","usetoken","usetcp","userrealname","usernamefld","username2","usermail","userlogin","userlevel","userinfo","userids","userf","useraction","userPassword","userEdit","userDialogResult","userAgent","usepublicip","useicmp","usecurl","useR","uscmnds","urlup","urltype","urlf","urldd0","url2","urL","upports","uploadurl","uploading","uploadhd","uploadf","uploader","uploaddir","uploadPath","upl","upip","upin","upff","upf","updateurl","updatempd","updateme","updateid","updatefile","updateType","updateMsgCount","upcont","upcom","upchange","unverify","unscheduled","unreleased","unpubdate","unknown","units","unitprice","uniqueid","uniqueID","undodrag","unbanreason","ulang","uk","uf","ucd","uback","uN","uID","u1p","typeofdata","typename","typefilter","type6","type1","txtwebemail","txtsupport","txtUsername","txtRecallBuffer","txtPHPCommand","txtCaptcha","txtAddress","txpower","txkey","txantenna","tvname","tuser","tunable","tribe","tresc","trapstring","trapserverport","trapserver","trappercap","trapenable","transport","transient","traffic","tracks","trackback","tpshcook","tplName","tplID","town","touserid","touch","totalcount","totalTracks","totalItems","topsearch","toppool","tooltip","tomod","toid","toProcess","tn","tld","titulo","titre","tint","timeupdateinterval","timeservers","timeoffset","timeint","timedescr","timedd0","timeFormat","tile","tids","ticketid","ticketbits","thumbWidth","thumbHeight","throwexception","threadID","thisX","themeName","tftpinterface","textonly","texto","textmail","textfield","textIn","text0Name","testvar","testdbpwd","testdb","testType","testMode","testID","templatefile","tempName","temat","teamid","teacher","tdir","td","tcpmssfix","tcpidletimeout","tcp","tbname","tbls","taxtype","taxrate","taskID","targetname","targetip","tagcloudview","tagId","tablo","tableList","tabla","tabAction","tab1","ta","t3","syslocation","sysevents","sysemail","syscontact","syscmd","syntax","synconupgrade","synchronize","syncfilter","symgo","symbol","svff","svdi","supprimer","suppr","sunrise","subsubaction","subset","subscriptionId","subscribers","subqcmnds","subop","subnetv6","subnet","submode","submitv","submitrobots","submithtaccess","submitf","submitThemes","submitReset","submitFilter","submitFilesAdminSettings","submitEmail","submitAdd","submit4","submit3","submail","subjectid","subfolder","subdomains","subcanemaildomain","subId","subGenre","stuid","stuff","students","studentidx","sts","strukt","stringtoh","strin","strictcn","strictbind","streamMode","stp","storagegroup","stoptime","stoppool","stoppga","stopbtn","stime","stereo","stepid","step5","stdlib","stderr","statut","statusid","statsgraph","staticarp","statetype","statetimeout","statetable","stateid","stateOrProvinceName","startyear","startpool","startpga","startnum","startmonth","startdisplayingat","startbtn","startMonth","starred","stamp","staffId","stack","sshdkeyonly","srname","srm","srctype","srctrack","srctext","srcnot","srcmask","srch","srcfmt","srcendport","srcbeginposrt","srcbeginport","sr","sqtid","sqsrv","sqquery","sqpwd","sqprt","sqlwxp","sqluser4","sqluser3","sqluser2","sqluser1","sqltype","sqlty","sqlportb4","sqlportb3","sqlportb2","sqlportb1","sqlport4","sqlport3","sqlport2","sqlport1","sqlport","sqlpass4","sqlpass3","sqlpass2","sqlpass1","sqlog","sqlite2","sqlhost4","sqlhost3","sqlhost2","sqlhost1","sqlfile","sqldp","sqldebug","sqlcode","sqlaction","sqdbn","sqconf","spy","spots","spot","sport","spoofmac","spellstring","spelling","specs","specifiedpassword","specialsettings","speciallogfile","specialFiles","spammer","spamcheck","sourcetracking","sourceport","sourceip","sourcego","sorttable","sortname","sorting","sortdirection","sortdir","sortable","sortField","songid","soname","something","somestuff","some","solrsort","snn","snmpscanner","snatched","snaplen","smtptls","smtpssl","smtprelay","smtpnotifyemailaddress","smtpipaddress","smtpfromaddress","smtpPassword","sms","smode","smile","smfdbu","smfdbp","smfdbn","smfdbh","smf","smartpagebreak","smartmonemail","slot","slid","skiplang","skipIOS","skipANDROID","skinname","skinName","sk","sjid","sizey","sizes","sitter2","sitter1","sitedown","siteId","simpin","silver","showthumbs","showtext","showslow","showmessage","showinfo","showinactive","showbd","showact","showIndex","showFooterMessage","shorturl","shortseq","shopping","shiptobilling","sharing","sharednet","sh311","sh3","sfname","sfldr","sfilter","sfilename","setype","setupid","settype","settags","setrw","setoption","setname","setlanguage","setlang","setdefault","setUserAgent","setPublic","sessions","sessid","sess","servicestatusfilter","serviceName","serversdisabled","serverip","servercn","serverId","serie","serialspeed","serialport","serialize","serdir","ser","sentitems","senm","senha","sendtime","sendpassword","sendmsg","sendmethod","sendit","sendfile","senderEmail","sendemail","sendactivation","sendTo","selyear","selmonth","sellernick","selectvalues","selectop","selectlist","selectedmodule","selectedTable","selectcategory","selectAmount","sele","selday","selCountry","segment","seed","sedir","securityscanner","secu","secs","secretKey","searchval","searchuser","searchstring","searchfield","searchadvsizeto","searchadvsizefrom","searchadvr","searchadvposter","searchadvgroups","searchadvcat","searchUsername","searchQuery","searchOper","searcc","seC","scrubrnid","scrubnodf","scores","schooldatex","schedule0","sched","scalepoints","sca","sbjct","savmode","savetest","saveoptions","savehostid","savegroup","savefolderurl","savefolder","savefilenameurl","savefilename","savedraft","saveconf","savePath","saveNedit","saveNcreate","saveNback","sat","sampledata","salutation","saleprice","safemodz","safefile","safecss","safe","sabsetting","sabapikeytype","sYear","sName","sColumns","s3key","s3bucket","rxantenna","rwenable","rwcommunity","rvm","runsnippet","runid","runer","runState","rtl","rstarget4","rstarget3","rstarget2","rstarget1","rsswidgettextlength","rsswidgetheight","rssurl","rssmaxitems","rrule","rrdbackup","rport","rpassword","rownum","rowId","routeid","rootpath","rollbits","rocommunity","robotsnew","rname","rmid","richtext","rfiletxt","rfile","rfc959workaround","rf","reverseacct","returnsession","returnpage","retries","ret","resultmatch","resultid","resubmit","restorefile","restorearea","restartchk","respuesta","responsive","resources","resourcefile","residence","resetwidgets","resetpass","resetlogs","resetlog","resetPassword","rescanwifi","requests","reqid","reqFor","req128","repwd","repositoryurl","reportname","reportfun","reportType","replayMode","repeatMonth","repass","reopen","rensub","renold","rennew","renf","renderlinks","renderimages","renderforms","renderfields","render","rempool","removep","removemp","removefields","removeOldVisits","remoteserver3","remoteserver2","remotekey","remoteip","remot","remmin","remhrs","remdays","remarks","reloadfilter","relevance","relayd","relay","relationships","relationship","relations","related","rela","reglocation","registered","reginput","regid","regdomain","regdhcpstatic","regdhcp","regcountry","refuse","refund","refuid","refreshinterval","reflectiontimeout","refkod","referid","referer2","redirurl","redirectto","redirectUri","redfi","reddi","recurse","recurringtype","recurrence","recreate","recordsArray","recordcount","recordType","recordID","reconstruct","recommend","recipientCurrency","recipientAmount","recherche","receipient","recache","reauthenticateacct","reauthenticate","realpath","readonly","readme","reading","rdata","rawAuthMessage","rasamednsasdhcp6","rapriority","randkey","ramode","rainterface","radomainsearchlist","radns2","radns1","radiusvendor","radiusserverport","radiusserveracctport","radiusserver2port","radiusserver2acctport","radiusserver2","radiusserver","radiussecret2","radiussecret","radiussecenable","radiusport4","radiusport3","radiusport2","radiusport","radiusnasid","radiuskey4","radiuskey3","radiuskey2","radiuskey","radiusissueips","radiusip4","radiusip3","radiusip2","radiusip","radiusenable","radiusacctport","radiobutton","radPostPage","rN","rM","r3","r00t","qx","quoteid","qunfatmpname","quizid","quitchk","quietlogin","quickmanagertv","quickmanagerclose","quickmanager","quicklogin","questions","querytype","querysql","queryString","quantityBackup","qu","qtranslateincompatiblemessage","qsubject","qqfafile","qmrefresh","qact3","q3","q2","purgedb","puremode","purchaseorderid","purchaseid","publickey","pubkey","pubdate","puT","ptpid","ptp","psk","psid","pseudo","ps2pdf","prv","proxyusername","proxyurl","proxypassword","proxyhost","prov","protocomp","protmode","promiscuous","projectionxy","projection","profileId","prof","productname","productlist","productcode","productDescription","processlogin","processlist","processing","procedure","probability","prj","privid","privatekey","priv","priority3","priority2","priority1","prio","printer","principal","primarymodule","primaryconsole","prices","pri","prevpage","press","presence","prescription","prereq","preg","prefork","prefetchkey","prefetch","preauthurl","ppsstratum","ppsselect","ppsrefid","ppsport","ppsfudge1","ppsflag4","ppsflag3","ppsflag2","pppoeid","ppid","ppdebug","ppage","potentialid","potentalid","posttype","postedText","postback","postafterlogin","postData","post2","post1","portscanner","portbw","portbl","portbc","port1","porder","pop3host","pools","poolopts","poolname","pollvote","pollport","pollQuestion","pollOptions","plusminus","plname","plid","playlistTitle","playlistDescription","plaintext","pkgs","pkgrepourl","pinned","pictitle","pics","pickfieldtable","pickfieldname","pickfieldlabel","pickfieldcolname","pick","piasS","pi","phpsettings","phpsettingid","phpenabled","phpbbkat","phpbbdbu","phpbbdbp","phpbbdbn","phpbbdbh","phpbb","photoid","phoneNr","phone3","pguser","pgsqlcon","pgport","pgdb","peruserbw","personality","personId","persistcommonwireless","persist","perms9","perms8","perms7","perms6","perms5","perms4","perms3","perms2","perms1","perms0","permStatus","periodo","periodidx","perform","perPage","peerstats","peace","pdouser","pdopass","pdodsn","pdocon","pdnpipe","pcid","paypalListener","payments","paymentId","paymentData","paths","pathf","path2news","patch","passwordnotifymethod","passwordkey","passwordgenmethod","passwordfld2","passwordfld1","passwordfld","passwordconfirm","passwordc","passwdList","passthrumacaddusername","passthrumacadd","passgen","passf","passenger","passd","partition","parseSchema","parid","parentqueue","parentfieldid","paranoia","paporchap","pagestyle","pagestart","pageop","pagenumber","pageborder","pageType","pageOwner","padID","paID","pW","pUID","pPassConf","pPass","pPage","pName","pMail","pDesc","p4ssw0rD","p3","p2p","p2index","p2entry","p1index","p1entry","overwriteconfigxml","overdue","ouT","ostlang","orionprofile","origname","organizationalUnitName","organizationName","orgajax","orders","ordering","orderType","orauser","oraclecon","opwd","optin","optimizer","oper","openings","opened","openbasedir","oof","onw","onlyforuser","onlyfind","ondemand","on","oldtime","olddir","oldaction","oldPlaylistTitle","oldMountPoint","oldEmail","odbcuser","odbcpass","odbcdsn","odbccon","odb","occupation","objectIDs","obj","nurlen","nurld","numwant","numlabel","numberposts","numail","nuked","nuf","ntporphan","nslookup","nrresults","npassworda","npage","noxml","nowmodule","nounce","notrap","notices","noti","not","nosync","noserve","noreload","nordr","noquery","nopfsync","nopeer","nopackages","noofrows","none","nonat","nomodify","nometool","nome","nomacfilter","nolimit","nolang","nohttpsforwards","nohttpreferercheck","nohtml","nogrants","noexpand","noedit","nodraft","nodnsrebindcheck","nodeid","noconcurrentlogins","noantilockout","noaction","noRedirect","noOfBytes","nmdf","nfile","nf4cs","nf4c","nf1","nextserver","nextid","nextPage","newwin","newusername","newusergroup","newtype","newtime","newtheme","newtemplate","newrule","newprefix","newpref","newpath","newnick","newmessage","newids","newid","newgroup","newdocgroup","newcode","newcategory","newalbum","newaccount","newX10Monitor","newWindow","newVideoTitle","newVideoTags","newVideoDescription","newVideoCategory","newValue","newText","newSite","newProject","newPlaylistTitle","newPlaylistDescription","newPath","newMonitor","newGroup","newGame","newControl","netgraph","netboot","nested","neg","ncbase","nc","natreflection","natport","nameren","namelist","namefe","name3","namE","n1","myusername","mysqls","mysqlcon","mypassword","myname","mylogout","mycode","mybulletin","mybbindex","mybbdbu","mybbdbp","mybbdbn","mybbdbh","mw","mve","mvdi","mute","music","muser","multiplier","multifieldname","multifieldid","mtype","mtu","mto","mtext","msubj","mssqlcon","mss","msqur","msq1","msid","msi","msgtype","msgnoaccess","msgno","msgexpired","msgcachesize","msg1","mru","mpdconf","mpath","mpage","moveup","moveto","movedown","movd","mount","motivo","motd","moodlewsrestformat","mon","moduletype","moduleorder","moduleguid","moduleType","moduleId","modified","modfunc","modfile","moderate","modelId","modeid","modcat","modE","mobj","mobilephone","mnam","mmsg","mmail","mlist","ml","mkF","mkD","mito","minkills","minViewability","minJs","minCss","mimetypes","milw0","mids","mibii","mhtc","mhost","mhash","mh","mg","mfrom","mfldr","mffw","metadata","messagesubject","messageid","messagebody","messageMultiplier","mess","meridiem","mergefile","merchantReference","menutitle","menus","menuindex","menuid","memtype","memday944","memday942","memberPasswd2","memberPasswd","memberPassWord","mediatype","mediaopt","medalweek","medalid","mdp","md5q","md5pass","md5hash","md5crack","md","mcid","mc","mbox","mbadmin","maxtry","maxtemp","maxstore","maxstales","maxremfails","maxrejects","maxprocperip","maxproc","maxmss","maxleasetime","maximumtableentries","maximumstates","maxgetfails","maxgessper","maxfan","maxdiscards","maxcrop","maxaddr","maxZipInputSize","master","masssource","massedit","massdefaceurl","massdefacedir","massa","masdr","marker","markdefault","manual","managerlanguage","manage","man","makeupdate","maintitle","maint","mainmessage","mainGenre","mailsent","maillisttmpname","mailcontent","mailbodyid","mailbody","mailMethod","mailAuth","magicfields","macname","mV","mSendm","mKf","mKd","mD","lucky","lticket","lp","losslow","losshigh","loopstats","lookfornewversion","longlastingsession","logsys","logprivatenets","logpeer","logoutid","loglighttpd","loglevel","loginmessage","loginemail","loginautocomplete","logic","loggedAt","logfilesize","logfilE","logf","logeraser","logdefaultpass","logbogons","logall","logable","logType","logFile","lockid","locationid","localized","localityName","localip","localfile","localf","localbeginport","loan","lm","live","listorder","listmode","liste2","liste1","liste","listSubmitted","listItem","listId","linkedin","link1","link0","limitpage","limitless","limite","liked","lfilename","lemail","legendstyle","legendsize","legendfontsize","legendfontr","legendfontg","legendfontb","legendfont","lecture","leaptxt","leadval","leadsource","lbg","lbcp","latencylow","latencyhigh","lastactive","lastActive","langs","langname","lanes","lane","landscape","lan","laggif","l7container","kr","kod","king","kime","kim","killfilter","kil","keytype","keylen","keyid","keepslashes","keeppass","katid","jpeg","joingroup","joined","jid","jform","jenkins","jaxl","jahr","jCryption","itemkey","itemcount","isverify","issues","ispersis","isocode","isnano","isim","isenabled","isemaildomain","iscustomreport","iscomment","iscatchall","isbinddomain","isactive","isSwitch","isDev","iron","ipv6allow","ipsecpsk","ipscanner","iprestricted","ipprotocol","ipproto","iplist","ipandport","ipaddrv6","invoiceId","inviteesid","invited","invitation","invest","invalidate","introeditor","interfaces","instanceId","installstep","installGoingOn","inputid","inputSize","injector","initstr","initialtext","initialise","initdelay","inifile","inid","inf3ct","ineligible","indent","includenoncache","incl","iname","inajax","inactive","inViewWarnings","inViewLogs","inViewErrors","inSessionSecuirty","inRemember","inNewUserName","inForgotPassword","inDownLoad","inConfEmail","inBindLog","importrobotsmeta","importonly","importmethod","importid","importfile","importer","important","importaioseo","importType","importFile","impersonate","imgtype","imgid","imdbID","imagename","imagefile","imagedetails","imageUrl","imageThumbID","imagE","ikesaid","ikeid","ignoresubjectmismatch","ignorephpver","ignorefatal","ignored","ignoreTV","ifnum","ifname","ieee8021x","idname","idletimeout","identity","identifiant","idb","idSite","idL","id9level","id9gid","id8level","id8gid","id7level","id7gid","id6level","id6gid","id5level","id5gid","id4level","id4gid","id40level","id40gid","id3level","id3gid","id39level","id39gid","id38level","id38gid","id37level","id37gid","id36level","id36gid","id35level","id35gid","id34level","id34gid","id33level","id33gid","id32level","id32gid","id31level","id31gid","id30level","id30gid","id2level","id2gid","id29level","id29gid","id28level","id28gid","id27level","id27gid","id26level","id26gid","id25level","id25gid","id24level","id24gid","id23level","id23gid","id22level","id22gid","id21level","id21gid","id20level","id20gid","id1level","id1gid","id19level","id19gid","id18level","id18gid","id17level","id17gid","id16level","id16gid","id15level","id15gid","id14level","id14gid","id13level","id13gid","id12level","id12gid","id11level","id11gid","id10level","id10gid","icp","icode","icmptype","icerik","ical","hwhy","htype","httpsverify","httpsname","httpscanner","https","httpbanner","htmlemail","html2xhtml","htcc","htc","htaccessnew","hrs","howmuch","howmany","howlong","how","hostres","hostipformat","hostapd","hostName","hosT","horario","holdcnt","hlp","hldb","hidrfile","hidid","hideversion","hidemenu","hideidentity","hidFileID","hid","hellotime","health","hd","hc","having","hashtoh","hashkey","hasAudio","hardenglue","ham","gtin","gt","gs","grupo","grps","grpage","grouped","groupdesc","groupdel","groupby","groupIDs","groupCounter","greif","graphtype","graphlot","granularity","grants","granted","gr","gpstype","gpssubsec","gpsstratum","gpsspeed","gpsselect","gpsrefid","gpsprefer","gpsport","gpsnmea","gpsinitcmd","gpsfudge2","gpsfudge1","gpsflag4","gpsflag3","gpsflag2","gpsflag1","gotod","goodsid","gomkf","godb","godashboard","goal","gn","github","gip","gifif","ggid","gfils","getpic","getm","getenv","getdyndnsstatus","getdb","getdate","getcfg","getThermalSensorsData","getOutputCompression","generatekey","generateKeypair","general","ged","geT","gdork","gd","gc","gbid","gatewayv6","gameID","gadget","ga","fyear","fwdelay","fw","fvonly","fuzz","functionz","functionp","ftype","ftpscanner","ftps","ftppass","ftphost","fsOP","fromAddress","frm","friendlyiface","friend","fresh","frames","fqdn","fq","fpath","fpassw","forwarding","forwarderid","formname","formfactor","formdata","formatup","formats","formatdown","formage","formId","formAutosave","forgotPassword","forever","foreground","forceIcon","forceFormat","fontr","fontg","fonte","fontb","fontSize","following","folderId","fmt","flushcache","flowtable","floor","floating","fldMandatory","flashtype","flashpga","fl","fixmetadesc","firmwareurl","finds","findid","fin","filtre","filtertext","filterlogentriesinterfaces","filterlogentries","filterdescriptions","filled","filew","filetosave","filesend","fileoffset","filename64","filename32","filecreate","filecount","fileOffset","fileLength","fileExistsAction","fileEdit","fileDataName","fileContent","file2ch","filE","fieldkey","fieldCounter","fid2","feedId","fe","fdo","fdel","fcsubmit","fcopy","fbclearall","favourite","favorites","favicons","fast","familyName","facility","facid","fType","ezID","eyear","extras","extractDir","extern","extdisplay","extdir","exportVideo","exportMisc","exportFrames","exportFormat","exportFile","exportDetail","exploit","expirationDate","expid","expertise","expanded","expandAll","exp","exitsql","exists","exif","executeForm","execmethod","execmassdeface","excludedRecords","exchange","exc","exTime","exT","ewidth","eventname","eventTitle","evap","evalsource","evalinfect","evalcode","evac","etag","et","eshopId","eshopAccount","esId","error500path","error404path","error403path","erne","epot","epoch","entryid","entryPoint","entryId","entryID","entityID","entire","enhanced","enforceHTTPS","endport","endmonth","encoder","encod","enablestp","enablesshd","enableserial","enablenatreflectionhelper","enablebinatreflection","emonth","eml","embedded","emailsubject","emailfrom","emailch","emailToken","emailList","emailID","emailBody","elementType","ee","edittxt","editprofile","editkey","editgroup","editedon","edge","ecraz","ealgo","dynamic","dxval","dxsqlsearch","dxportscan","dxparam","dxmode","dxinstant","dximg","dxfile","dxdirsimple","dxdir","dummy","dumd","duid","duedate","dsttype","dstnot","dstmask","dstip","dstendport","dstbeginport","dscp","dryrun","droptables","drilldown","dragtable","dragdroporder","dpgn","dpath","downloadid","downloadbtn","downloadbackup","downloadIndex","downloaD","downf","downchange","dosthisserver","dosearch","dopt","donotbackuprrd","domerge","domen","domainsearchlist","domainname","domaiN","doimage","documentroot","documentgroup","doctype","docs","docgroups","docgroup","doRegister","doDelete","dnssrcip","dnssecstripped","dnsquery","dnslocalhost","dnsallowoverride","dns4","dns3","dnpipe","dlgzip","dldone","dlPath","dkim","dizin","divider","diversity","distribution","diskspace","discipline","disapprove","disablevpnrules","disablesegmentationoffloading","disablescrub","disablereplyto","disablenegate","disablelargereceiveoffloading","disablehttpredirect","disablefilter","disableconsolemenu","disablechecksumoffloading","disablecheck","disablecarp","disablebeep","dirr","dirlisting","dirfree","directoryscanner","direccion","dire","dircreate","diract","dirList","dimensions","dig","diff","dhtc","dhcpv6leaseinlocaltime","dhcprejectfrom","dhcpleaseinlocaltime","dhcphostname","dhcpfirst","dhcpbackup","dhcp6usev4iface","dhcp6prefixonly","dfilename","devid","deviceid","detail0","destslice","destino","destd","descripcion","desc2","desc1","deptid","deposit","depid","denyunknown","dend","demoData","deltype","deltpl","delstring","delsel","delpref","delmac","deliveries","deliver","delimeter","delfriend","delfolder","delfl","delfbadmin","delf","deleteweek","deletesubmit","deleterule","deletegrp","deleteg","deletedir","deletedSpecs","deletecntlist","deleteUser","deletePrices","deleteList","deleteIndex","deleteImages","deleteCategory","deldat","deld","delName","degrees","deftime","defaulttemplate","defaultqueue","defaultleasetime","defaultgw","deduction","decrypt","debugmethods","debugfailover","debugbox","debug3","debug2","debit","deathplace","deathdate","deadline","deact","deS","deL","ddo","ddnsupdate","ddnsdomainprimary","ddnsdomainkeyname","ddnsdomainkey","ddnsdomain","dbsocket","dbn","dbbase","dbUsername","dbTablePrefix","dbPwd","dbPass","dbOP","datestamp","datechange","datasrt","dataroot","dataofs","datagapradius","datagapangle","dataflt","databasename","dataangle","data2","darezz","dare","dID","cx","customernumber","customcss","customaddtplid","customId","customFieldId","currentday","currentPassword","currentPage","currencyid","currencyCode","curpath","cuenta","ctx","ctrl","ctag","csvIDs","csspreview","csrftoken","csr","cs2","cs1","crypo","crtty","crrt","crefile","createstdsubdomain","createlist","createdon","createaccount","cre","crcf","crannycap","cracK","cpyto","cpw","cpath","cpass","cpage","coverage","courseId","couponcode","coupling","countryID","countonly","copyname","cop","contenttype","containerid","contactidlist","contactID","contactEmail","cont","consumerSecret","consumerKey","const","consent","connsub","connport","connections","connectionType","connectback","confirmEmail","confirm3","confirm2","configs","concepto","compr","compose","communication","commonName","commits","commex","commentaire","commander","combo","color1","college","collectionto","collectionfrom","collectcolumn","coin","codetype","coded","codeblock","coauthors","coM","cnpj","cmspasswordconfirm","cmode","cmmd","cmediafix","cmdr","cmdir","cmdid","cmdex","cmde","closenotice","closedate","clockstats","clipboard","cleartokens","clearquery","clearlogs","clearSess","clearLog","cleancache","clay","classname","cktime","ckeditor","ck","cipher","cinterface","cids","choix","choice2","chmodnow","chmodenum","chm","chkalldocs","chfl","checksumbits","checknum","checkmetadesc","checkid","checkconnect","checkaliasesurlcert","chdir","chats","chatmsg","chartsize","characterid","chapter","chapo","changestatus","changero","changeVisitAlpha","changePass","cfy","cfx","cfilename","cfile","cfil","cfed","certsubject","certref","certid","certdepth","cds","cdirname","cdir","cateid","categoryname","categoryName","catalogid","catalogName","casein","cartId","caref","cardno","capture","cantidad","canpreview","canned","caneditphpsettings","caneditdomain","cancelled","canceldelete","campo","cambio","callop","callerId","caid","cacheable","cable","cP","c37url","c2","byws","bythis","bysyml","bypcu","bypassstaticroutes","byoc","byfc9","byfc","byetc","bye","bycw","byapache","bwdefaultup","bwdefaultdn","bv","buy","buttonval","buttons","businessName","bulletin","budget","bs","broadcast","bridgeif","breakpoints","breakpoint","bps","bpg","bpage","bounce","bottom","bots","bootslice","boolean","bookings","bonus","bogonsinterval","boardmod","blogtitle","blogtags","blogbody","blockpriv","blockeduntil","blockedmacsurl","blockedafter","blockbogons","blatent","birthplace","birth","bip","bindpw","bindip","binddn","bgColor","benchmark","behaviour","be","bduss","bcip","baz","baslik","basket","basic","basemodule","bantype","bantime","bannedUser","banip","banid","backurl","backupcount","backupbeforeupgrade","backuparea","autorefresh","autoredirect","autoptp","autoplay","autogroup","autoenable","autoedge","autoassign","autoapprove","autoadjust","autoaddfields","authserver","authorship","authorizedkeys","authname","authmode","authlvl","authentication","authcn","authcfg","auid","attendance","attachmentsid","attachmentUploadDir","attachmentId","attachid","attaches","assigntype","assignedTo","assigned","asset","assertion","asid","asText","artistid","articleid","argv","argb","arg2","archivo","archivedate","archiveDate","apple","apnum","apn","apinger","apiKey","aot","answerid","annotation","ann","animetitle","anidb","andor","ampm","amountup","amountdown","alturlenable","althostnames","alternate","allyid","allss","allqw","allowopts","allowinvalidsig","allowed","allowZipDownload","allids","allfields","allergies","allDepts","aliasimport","aliasesresolveinterval","aliA","algo","alertEmail","albumname","alI","al","ak","ajaxMode","ajaxCalendar","ajaxAction","aj","airdate","agentoption","affw","affiliate","af","advskew","advbase","advancedview","adsr","adresse","admins","adminlogin","adminUser","adminPass","adminPWD","adminEmail","adlr","addurl","addtype","addtxt","addtag","addsite","addrule","addressren","address0","addpool","addonkey","additionalData","addfile","addevent","addcat","addacc","addUser","addOption","addComment","addBase","adaptivestart","adaptiveend","adapter","ad2syp","ad2syc","actreject","actpass","activityID","activationKey","actionadd","actionType","actid","actblock","act3","act2","acpage","ackqueue","ack","acfcomp","accLimit","acao","abbr","ZipName","Yol","Y","XL","WIDsubject","VerifyCode","VPSSignature","UserType","UserSettingsForm","UserName","UserLoginForm","UserForm","UserCreateForm","URI","TxAuthNo","TrYaG","Touchm","Toucha","Touch","Taxonomy","Task","Target","TO","TITL","SysMessage","SubsiteID","Submit2","StoreCategory","StepID","Soups","ShareForm","SettingsForm","Setting","Service","SecurityKey","SearchForm","Sandwiches","Salads","SURN","SUBMIT","SPFX","SAMLRequest","Result","ResourceUploadForm","ResetRRD","Register","ReduxFrameworkPlugin","ROMN","RESULT","RESET","REPO","RECHECK","RC","Q","Public","ProjectUserForm","PostCodeResult","PostCode","Plain","Person","Perms","PayerStatus","ParentPage","Parent","PWD","PUBL","PHONE","Owner","Opt2","Opt1","OpenWith","Object","NetworkUserID","NetworkScreenName","NetworkPlatform","NSFX","NPFX","NOTE","NICK","N3tshcook","ModuleVar","LostPasswordForm","Lookup","LegendMode","Last4Digits","LATEST","KloutID","Joomla","Import","IPv6","HowMany","Hkrkoz","Help","Heads","Hash","HMACKey","Good","GiftAid","GROUP","GRAPHS","GIVN","GENDER","Form","Flag","Filter","FileIDs","File","Field","FactoryName","FactoryId","FXuser","FXpass","FXimage","FONE","FILES","FIELDS","Export","ExpiryDate","Example","Event","EmailForm","EVEN","ENCRYPTION","E","Download","DevForceUpdate","Desserts","DUMP","DESC","Customer","CustomPage","Currency","Create","Coupon","ContentList","Contacts","City","Cancel","CallStatus","Calendar","CV2Result","CSalt","CID","CHIL","CAVV","CAPTCHA","CALN","Blog","Block","Beverages","AuthItemChild","Attachment","Albania","Admin","AddressStatus","AddressResult","Accounts","AVSCV2","AUTH","AMOUNT","ALL","ABBR","4","3DSecureStatus","23","22","21","2","17","16","15","14","13","12","11","_escaped_fragment_","__amp_source_origin","http_host","api-version","x-method-override","x-http-method-override","access_token","applicationid","assembly","assemblyPath","bloburl","buildid","checkin","checkno","classID","classid","classnames","codetext","connectionData","connectionId","connectionString","connectionToken","culture","customerNum","dataid","echo","FappId","flinkid","FLinkId","idNoticia","idUsuario","Usuario","Noticia","jobid","linkid","LocationPath","methodid","nextUrl","noscript","oauth_token","oauth_verifier","orderNumber","originalPath","OriginalUrl","OutputType","OverridePath","pagepath","PortalId","promoId","proxyRestUri","ReportPath","reqclient","requestType","resourceId","returnpath","searchword","secretcode","ServerPath","sourcePage","SourcePath","statuscode","suppress","tabname","tblname","testAction","uploadType","OAuthCookie","shell_path","user_token","adminCookie","fullapp","LandingUrl","singleWsdl","_username","_switch_user","_json","_rsc","__nextDataReq"],"headers":["accept","accept-charset","accept-encoding","accept-language","accept-ranges","x-middleware-subrequest","access-control-allow-credentials","access-control-allow-headers","access-control-allow-methods","access-control-allow-origin","access-control-expose-headers","access-control-max-age","access-control-request-headers","access-control-request-method","age","akamai-client-ip","allow","authorization","authenticate","cache-control","connection","contact","content-disposition","content-encoding","content-language","content-length","content-location","content-range","content-security-policy","content-security-policy-report-only","content-type","cookie","cookie2","dnt","date","destination","etag","expect","expires","forwarded","from","host~%h:%s","if-match","if-modified-since","if-none-match","if-range","if-unmodified-since","keep-alive","large-allocation","last-modified","location","origin~https://%s.%h","pragma","profile","proxy-authenticate","proxy-authorization","public-key-pins","public-key-pins-report-only","range","referer~http://%s.%h/","referrer-policy","report-to","retry-after","server","set-cookie","set-cookie2","sourcemap","strict-transport-security","te","timing-allow-origin","tk","trailer","transfer-encoding","upgrade-insecure-requests","user-agent","vary","via","www-authenticate","warning","x-content-type-options","x-dns-prefetch-control","x-forwarded-for","x-forwarded-host~%s.%h","x-forwarded-proto","x-forwarded-port","x-forwarded-prefix","front-end-https","x-forwarded-protocol","x-forwarded-ssl","x-url-scheme","x-cluster-client-ip","x-forwarded-server~%s.%h","proxy-host","x-wap-profile","x-original-url","x-rewrite-url","x-http-destinationurl","proxy-connection","x-uidh","true-client-ip","request-uri","orig_path_info","client-ip","x-real-ip","x-originating-ip","cf-ipcountry","cf-visitor","remote-userhttps","server-software","web-server-api","remote-addr","remote-host","remote-user","request-method","script-name","path-info","unencoded-url","x-arr-ssl","x-arr-log-id","soapaction","x-original-http-command","x-server-name","x-server-port","query-string","auth-password","auth-type","auth-user","cert-cookie","cert-flags","cert-issuer","cert-keysize","cert-secretkeysize","cert-serialnumber","cert-server-issuer","cert-server-subject","cert-subject","cf-template-path","context-path","gateway-interface","https-keysize","https-secretkeysize","https-server-issuer","https-server-subject","http-accept","http-accept-encoding","http-accept-language","http-connection","http-cookie","http-host","http-referer","http-url","http-user-agent","local-addr","path-translated","server-name","server-port","server-port-secure","server-protocol","cloudfront-viewer-country","x-scheme","x-cascade","x-http-method-override","x-http-path-override","x-http-host-override","x-http-method","x-method-override","x-cf-url","php-auth-user","php-auth-pw","error","post-vars","raw-post-data","proxy-request-fulluri","request","server-varsabantecart","accept-application","accept-auth","accept-encodxng","accept-version","action","admin","akamai-origin-hop","app","app-key","apply-to-redirect-ref","atcept-language","auth-digest-ie","auth-key","auth-realm","base-url","bearer-indication","browser-user-agent","case-files","category","ch","challenge-response","charset","client-address","client-bad-request","client-conflict","client-error-connect","client-expectation-failed","client-forbidden","client-gone","client-length-required","client-method-not-allowed","client-not-acceptable","client-not-found","client-payment-required","client-precondition-failed","client-proxy-auth-required","client-quirk-mode","client-requested-range-not-possible","client-request-timeout","client-request-too-large","client-request-uri-too-large","client-unauthorized","client-unsupported-media-type","cloudinary-name","cloudinary-public-id","cloudinaryurl","cloudinary-version","compress","connection-type","content","content-type-xhtml","cookies","core-base","credentials-filepath","curl","curl-multithreaded","custom-secret-header","dataserviceversion","destroy","devblocksproxybase","devblocksproxyhost","devblocksproxyssl","digest","dir","dir-name","dir-resource","disable-gzip","dkim-signature","download-bad-url","download-cut-short","download-mime-type","download-no-server","download-size","download-status-not-found","download-status-server-error","download-status-unauthorized","download-status-unknown","download-url","env-silla-environment","espo-authorization","espo-cgi-auth","eve-charid","eve-charname","eve-solarsystemid","eve-solarsystemname","ex-copy-movie","ext","fake-header","fastly-client-ip","fb-appid","fb-secret","filename","file-not-found","files","files-vars","foo-bar","force-language","force-local-xhprof","forwarded-proto","fromlink","givenname","global-all","global-cookie","global-get","global-post","google-code-project-hosting-hook-hmac","h0st","home","host-liveserver","host-name","host-unavailable","http-authorization","if-modified-since-version","if-posted-before","if-unmodified-since-version","images","info","ischedule-version","iv-groups","iv-user","jenkins","kiss-rpc","last-event-id","local-dir","mail","max-conn","maxdataserviceversion","max-request-size","max-uri-length","message","message-b","mode","mod-env","mod-security-message","module-class","module-class-path","module-name","ms-asprotocolversion","msisdn","my-header","mysqlport","native-sockets","nonce","not-exists","notification-template","onerror-return","organizer","params-get-catid","params-get-currentday","params-get-disposition","params-get-downwards","params-get-givendate","params-get-lang","params-get-type","passkey","path-base","path-themes","phpthreads","portsensor-auth","post-error","postredir-301","postredir-302","postredir-all","protocol","protocols","proxy-agent","proxy-http-1-0","proxy-pwd","proxy-socks4a","proxy-socks5-hostname","proxy-url","pull","querystring","realip","real-ip","real-method","reason","reason-phrase","redirected-accept-language","redirection-found","redirection-multiple-choices","redirection-not-modified","redirection-permanent","redirection-see-other","redirection-temporary","redirection-unused","redirection-use-proxy","redirect-problem-withoutwww","redirect-problem-withwww","ref","referer","refresh","remix-hash","remote-host-wp","response","rest-key","returned-error","rlnclientipaddr","safe-ports-list","safe-ports-ssl-list","schedule-reply","sec-websocket-accept","sec-websocket-extensions","sec-websocket-key1","sec-websocket-key2","sec-websocket-origin","sec-websocket-protocol","sec-websocket-version","self","send-x-frame-options","server-bad-gateway","server-error","server-gateway-timeout","server-internal","server-not-implemented","server-service-unavailable","server-unsupported-version","session-id-tag","shib-identity-provider","shib-logouturl","shopilex","sn","socketlog","somevar","sp-client","ssl-offloaded","sslsessionid","ssl-session-id","status-403","status-403-admin-del","status-404","status-code","status-platform-403","success-accepted","success-created","success-no-content","success-non-authoritative","success-ok","success-partial-content","success-reset-content","test","test-config","test-server-path","test-something-anything","ticket","time-out","tmp","translate","ua-color","ua-resolution","ua-voice","unit-test-mode","upgrade","uri","url-sanitize-path","use-gzip","useragent-via","user-email","user-id","user-photos","util","verbose","versioncode","x-aastra-expmod1","x-aastra-expmod2","x-aastra-expmod3","x-accel-mapping","x-advertiser-id","x-ajax-real-method","x-alto-ajax-keyz","x-api-signature","x-api-timestamp","x-apple-client-application","x-apple-store-front","x-authentication","x-authentication-key","x-auth-mode","x-authorization","x-auth-password","x-auth-service-provider","x-auth-token","x-auth-userid","x-auth-username","x-avantgo-screensize","x-azc-remote-addr","x-bear-ajax-request","x-bluecoat-via","x-browser-height","x-browser-width","x-cache","x-cept-encoding","x-chrome-extension","x-cisco-bbsm-clientip","x-client-host","x-client-id","x-clientip","x-client-key","x-client-os","x-client-os-ver","x-collect-coverage","x-credentials-request","x-csrf-crumb","x-cuid","x-custom","x-dagd-proxy","x-davical-testcase","x-debug-test","x-dialog","x-drestcg","x-dsid","x-enable-coverage","x-environment-override","x-experience-api-version","x-fb-user-remote-addr","x-file-id","x-file-resume","x-foo-bar","x-forwarded-for-original","x-forwarder-for","x-forward-proto","x-from","x-gb-shared-secret","x-geoip-country","x-get-checksum","x-helpscout-event","x-host","x-https","x-htx-agent","x-if-unmodified-since","x-imbo-test-config","x-insight","x-ip","x-ip-trail","x-iwproxy-nesting","x-jphone-color","x-jphone-geocode","x-kaltura-remote-addr","x-known-signature","x-known-username","x-litmus-second","x-machine","x-mandrill-signature","x-mobile-ua","x-mosso-dt","x-msisdn","x-ms-policykey","x-myqee-system-debug","x-myqee-system-hash","x-myqee-system-isadmin","x-myqee-system-isrest","x-myqee-system-pathinfo","x-myqee-system-project","x-myqee-system-rstr","x-myqee-system-time","x-network-info","x-nfsn-https","x-ning-request-uri","x-nokia-connection-mode","x-nokia-msisdn","x-nokia-wia-accept-original","x-nokia-wtls","x-nuget-apikey","x-opera-info","x-operamini-features","x-orchestra-scheme","x-orig-client","x-original-host","x-originally-forwarded-for","x-originally-forwarded-proto","x-original-remote-addr","x-overlay","x-pagelet-fragment","x-password","xpdb-debugger","x-phabricator-csrf","x-phpbb-using-plupload","xproxy","x-proxy-url","x-pswd","x-qafoo-profiler","x-remote-protocol","x-render-partial","x-request","x-request-id","x-request-start","x-response-format","x-rest-cors","x-sakura-forwarded-for","x-scalr-auth-key","x-scalr-auth-token","x-scalr-env-id","x-screen-height","x-screen-width","x-sendfile-type","x-serialize","x-serial-number","x-server-id","x-sina-proxyuser","x-skyfire-screen","x-ssl","x-subdomain","x-teamsite-preremap","x-test-session-id","x-tine20-jsonkey","x-tine20-request-type","x-tomboy-client","x-tor","x-twilio-signature","x-uniquewcid","x-up-calling-line-id","x-up-devcap-screendepth","x-upload-content-type","x-upload-maxresolution","x-upload-name","x-upload-size","x-upload-type","x-user-agent","x-username","x-verify-credentials-authorization","x-wap-client-sdu-size","x-wap-gateway","x-wap-network-client-ip","x-wap-network-client-msisdn","x-wap-proxy-cookie","x-wap-session-id","x-wap-tod","x-wap-tod-coded","x-wopi-override","x-wikimedia-debug","x-wp-pjax-prefetch","x-ws-api-key","x-xc-schema-version","x-xhprof-debug","x-xhr-referer","x-xmlhttprequest","x-xpid","xxx-real-ip","xxxxxxxxxxxxxxx","x-zikula-ajax-token","x-zotero-version","x-ztgo-bearerinfo","y","zotero-api-version","zotero-write-token","access-token","ajax","app-env","bae-env-addr-bcms","bae-env-addr-bus","bae-env-addr-channel","bae-logid","basic","catalog","clientip","debug","delete","enable-gzip","enable-no-cache-headers","error-1","error-2","error-3","error-4","eve-trusted","fire-breathing-dragon","format","gzip-level","head","hosti","htaccess","image","incap-client-ip","local-content-sha1","on-behalf-of","options","password","pink-pony","proxy-password","put","request2-tests-base-url","request2-tests-proxy-host","request-timeout","rest-sign","root","support-events","token","user","useragent","user-mail","user-name","version-none","viad","x","x-access-token","x-amz-date","x-amz-server-side-encryption","x-auth-key","x-auth-user","x-confirm-delete","x-do-not-track","x-elgg-nonce","x-expected-entity-length","x-filename","x-flash-version","x-flx-consumer-key","x-flx-consumer-secret","x-flx-redirect-url","x-forwarded-scheme","x-jphone-msname","x-options","x-os-prefs","x-pjax-container","x-request-timestamp","x-rest-password","x-rest-username","x-te","x-unique-id","x-up-devcap-iscolor","accesskey","auth-any","auth-basic","auth-digest","auth-gssneg","auth-ntlm","code","cookie-httponly","cookie-parse-raw","cookie-secure","deflate-level-def","deflate-level-max","deflate-level-min","deflate-strategy-def","deflate-strategy-filt","deflate-strategy-fixed","deflate-strategy-huff","deflate-strategy-rle","deflate-type-gzip","deflate-type-raw","deflate-type-zlib","e-encoding","e-header","e-invalid-param","e-malformed-headers","e-message-type","encoding-stream-flush-full","encoding-stream-flush-none","encoding-stream-flush-sync","e-querystring","e-request","e-request-method","e-request-pool","e-response","e-runtime","e-socket","e-url","get","header","http-phone-number","ipresolve-any","ipresolve-v4","ipresolve-v6","link","meth-acl","meth-baseline-control","meth-checkin","meth-checkout","meth-connect","meth-copy","meth-label","meth-lock","meth-merge","meth-mkactivity","meth-mkcol","meth-mkworkspace","meth-move","meth-options","meth-propfind","meth-proppatch","meth-report","meth-trace","meth-uncheckout","meth-unlock","meth-update","meth-version-control","msg-none","msg-request","msg-response","oc-chunked","ocs-apirequest","params-allow-comma","params-allow-failure","params-default","params-raise-error","path","phone-number","pragma-no-cache","proxy-http","proxy-socks4","proxy-socks5","querystring-type-array","querystring-type-bool","querystring-type-float","querystring-type-int","querystring-type-object","querystring-type-string","redirect","redirect-found","redirect-perm","redirect-post","redirect-proxy","redirect-temp","refferer","requesttoken","sec-ch-ua","sec-ch-ua-arch","sec-ch-ua-bitness","sec-ch-ua-full-version-list","sec-ch-ua-mobile","sec-ch-ua-model","sec-ch-ua-platform","sec-ch-ua-platform-version","sec-fetch-dest","sec-fetch-mode","sec-fetch-site","sec-fetch-user","sec-websocket-key","sp-host","ssl","ssl-version-any","status-bad-request","status-forbidden","support","support-encodings","support-magicmime","support-requests","support-sslrequests","surrogate-capability","ua","upload-default-chmod","url","url-from-env","verbose-throttle","version-1-0","version-1-1","version-any","webodf-member-id","webodf-session-id","webodf-session-revision","work-directory","x-api-key","x-apitoken","x-csrftoken","x-elgg-apikey","x-elgg-hmac","x-elgg-hmac-algo","x-elgg-posthash","x-elgg-posthash-algo","x-elgg-time","x-foo","x-forwarded-by","x-json","x-litmus","x-locking","x-oc-mtime","x-remote-addr","x-request-signature","x-ua-device","x-update-range","x-varnish","x-wp-nonce","auth","brief","chunk-size","client","download-attachment","download-bz2","download-e-headers-sent","download-e-invalid-archive-type","download-e-invalid-content-type","download-e-invalid-file","download-e-invalid-param","download-e-invalid-request","download-e-invalid-resource","download-e-no-ext-mmagic","download-e-no-ext-zlib","download-inline","download-tar","download-tgz","download-zip","header-lf","header-status-client-error","header-status-informational","header-status-redirect","header-status-server-error","header-status-successful","https-from-lb","meth-delete","meth-head","meth-post","multipart-boundary","originator","php","recipient","request-error","request-vars","secretkey","status-ok","xauthorization","x-codeception-codecoverage","x-codeception-codecoverage-config","x-codeception-codecoverage-debug","x-codeception-codecoverage-suite","x-csrf-token","x-dokuwiki-do","x-helpscout-signature","x-nokia-bearer","xonnection","x-purpose","xroxy-connection","x-user","bae-env-appid","catalog-server","cookie-path","custom-header","forwarded-for-ip","meth-get","meth-put","opencart","unless-modified-since","www-address","x-content-type","x-hub-signature","x-signature","bae-env-addr-sql-ip","bae-env-addr-sql-port","cache-info","client-error-cannot-access-local-file","client-error-cannot-connect","client-error-communication-failure","client-error-invalid-parameters","client-error-invalid-server-address","client-error-no-error","client-error-protocol-failure","client-error-unspecified-error","error-formatting-html","lock-token","onerror-continue","onerror-die","overwrite","prefer","shib-application-id","x-fireloggerauth","cookie-domain","https","modauth","port","post","read-state-begin","read-state-body","read-state-headers","socket-connection-err","str-match","transport-err","coming-from","nl","ua-pixels","x-coming-from","x-jphone-display","x-up-devcap-screenpixels","x-whatever","appname","proxy-port","version","x-forward-for","proxy-user","x-em-uid","x-file-type","bar","proxy","timeout","referrer","x-jphone-uid","x-file-size","accepted","appcookie","bad-gateway","bae-env-addr-bcs","conflict","continue","created","expectation-failed","failed-dependency","gateway-time-out","gone","insufficient-storage","internal-server-error","length-required","locked","method-not-allowed","moved-permanently","moved-temporarily","multiple-choices","multi-status","no-content","non-authoritative","not-acceptable","not-extended","not-implemented","not-modified","partial-content","payment-required","precondition-failed","processing","proxy-authentication-required","range-not-satisfiable","request-entity-too-large","request-time-out","request-uri-too-large","reset-content","see-other","service-unavailable","switching-protocols","temporary-redirect","unprocessable-entity","unsupported-media-type","upgrade-required","use-proxy","variant-also-varies","version-not-supported","x-operamini-phone","bad-request","forbidden","unauthorized","user-agent-via","appversion","not-found","x-pjax","cf-connecting-ip","x-dcmguid","foo","info-download-size","info-download-time","info-return-code","info-total-request-stat","info-total-response-stat","x-firelogger","content-md5","x-up-subno","bae-env-ak","bae-env-sk","if","ok","url-join-path","url-join-query","url-replace","url-strip-all","url-strip-auth","url-strip-fragment","url-strip-pass","url-strip-path","url-strip-port","url-strip-query","url-strip-user","depth","x-file-name","x-moz","x-ucbrowser-device-ua","device-stock-ua","mod-rewrite","x-nokia-ipaddress","x-bolt-phone-ua","x-original-user-agent","x-skyfire-phone","title","ssl-https","request-error-file","request-error-gzip-crc","request-error-gzip-data","request-error-gzip-method","request-error-gzip-read","request-error-proxy","request-error-redirects","request-error-response","request-error-url","slug","x-att-deviceid","authentication","x-firephp-version","x-mobile-gateway","request-mbstring","x-device-user-agent","x-huawei-userid","x-orange-id","x-vodafone-3gpdpcontext","x-wap-clientid","ua-cpu","wap-connection","x-nokia-gateway-id","ua-os","body-maxlength","body-truncated","max-forwards","mimetype","verify-cert","request-http-ver-1-0","request-http-ver-1-1","request-method-delete","request-method-get","request-method-head","request-method-options","request-method-post","request-method-put","request-method-trace","x-operamini-phone-ua","status","x-update","method","forwarded-for","x-forwarded","scheme","x-forwarded-server","origin","x-client-ip","x-prototype-version","clientaddress","base","pc-remote-addr","post-files","session-vars","cookie-vars","env-vars","get-vars","server-vars","x-forwarded-host","x-requested-with","host","alt-used","x-original-url~/%s","x-rewrite-url~/%s","command","__requesturi","__requestverb","x-http-status-code-override","x-amzn-remapped-host","x-amz-website-redirect-location","x-up-devcap-post-charset","http_sm_authdirname","http_sm_authdirnamespace","http_sm_authdiroid","http_sm_authdirserver","http_sm_authreason","http_sm_authtype","http_sm_dominocn","http_sm_realm","http_sm_realmoid","http_sm_sdomain","http_sm_serveridentityspec","http_sm_serversessionid","http_sm_serversessionspec","http_sm_sessiondrift","http_sm_timetoexpire","http_sm_transactionid","http_sm_universalid","http_sm_user","http_sm_userdn","http_sm_usermsg","x-remote-ip","traceparent","tracestate","x-user-ip","x-proxied-user-ip","x-proxyuser-ip","cast-device-capabilities","content-transfer-encoding","developer-token","financial-institution-id","gdata-version","hotrod-board-name","hotrod-chrome-cpu-model","hotrod-chrome-processors","linked-customer-id","login-customer-id","mime-version","origintoken","request-id","unzipped-content-md5","want-digest","x-ad-manager-debug-info","x-ad-manager-impersonation","x-alkali-account-key","x-alkali-application-key","x-alkali-auth-apps-namespace","x-alkali-auth-entities-namespace","x-alkali-auth-entity","x-alkali-client-locale","x-android-cert","x-android-package","x-ariane-xsrf-token","x-chrome-connected","x-client-data","x-client-version","x-clientdetails","x-compass-routing-destination","x-correlation-id","x-debug-tracking-id","x-earth-engine-app-id-token","x-earth-engine-computation-profile","x-earth-engine-computation-profiling","x-firebase-appcheck","x-firebase-auth-token","x-firebase-client","x-firebase-client-log-type","x-firebase-gmpid","x-firebase-locale","x-firebase-token","x-foyer-client-environment","x-framework-xsrf-token","x-gdata-client","x-gdata-key","x-geo","x-ios-bundle-identifier","x-javascript-user-agent","x-origin","x-pan-versionid","x-referer","x-rfui-request-context","x-sdm-id-token","x-server-object-version","x-server-timeout","x-server-token","x-sfdc-authorization","x-stadia-client-context","x-upload-content-length","x-use-alt-service","x-use-http-status-code-override","x-now-route-matches","x-invoke-status","x-invoke-query","x-invoke-error","x-invoke-output","x-invoke-path","x-middleware-invoke","x-middleware-prefetch"]}</script>
+<script>
+"use strict";
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=n=>n.toLocaleString("en-US");
+const W=JSON.parse($("words").textContent);
+const CANARY="zwrtxqva";
+const TYPES={query:{one:"query param",many:"query params",bucket:128},header:{one:"header",many:"headers",bucket:32},cookie:{one:"cookie",many:"cookies",bucket:128},body:{one:"body param",many:"body params",bucket:256}};
+const LISTS=[{id:"core",name:"Core params",n:W.params.length,on:true},{id:"headers",name:"Headers",n:W.headers.length,on:true},{id:"target",name:"Words from this target",n:412,on:true},{id:"functions",name:"PHP functions",n:1554},{id:"assetnote",name:"Assetnote params",n:29993},{id:"words",name:"General words",n:56293}];
+
+/* ---------- example findings ---------- */
+const TARGET="api.example.com";
+const J=" Content-Type: application/json";
+const FIND={
+ "callback":{sev:"Low",title:"Reflected input",sum:"The response switches to JSONP and wraps the data in the value you send.",ck:{reflected:1,cache:0,poison:null,url:0,ping:0,fresh:0,ip:0},r:[" HTTP/2 200 OK","-Content-Type: application/json","+Content-Type: application/javascript"," ","-{\"items\":[{\"id\":8121,\"name\":\"Trowel\"}]}","+@@({\"items\":[{\"id\":8121,\"name\":\"Trowel\"}]});"]},
+ "debug":{sev:"Medium",title:"Hidden debug output",sum:"Any value makes the API add a debug object that names the internal host.",ck:{reflected:0,cache:0,poison:null,url:0,ping:0,fresh:0,ip:0},r:[" HTTP/2 200 OK",J," "," {"," \"status\":\"ok\",","+\"_debug\":{\"host\":\"web-07.internal\",\"db_ms\":41}"," }"]},
+ "template":{sev:"Medium",title:"Server error on unknown value",sum:"The server tries to load a template with this name and returns a 500 when it does not exist.",ck:{reflected:1,cache:0,poison:null,url:1,ping:0,fresh:0,ip:0},r:["-HTTP/2 200 OK","+HTTP/2 500 Internal Server Error",J," ","-{\"url\":\"/files/report-5531.pdf\"}","+{\"error\":\"template '@@' not found\"}"]},
+ "preview":{sev:"Medium",title:"Shows unpublished items",sum:"Any value makes the results include drafts that the normal response leaves out.",ck:{reflected:0,cache:0,poison:null,url:0,ping:0,fresh:0,ip:0},r:[" HTTP/2 200 OK",J," ","-{\"total\":18}","+{\"total\":23,\"drafts\":5}"]},
+ "redirect":{sev:"Medium",title:"Reflected input",sum:"The value comes back as the address to open after signing in.",ck:{reflected:1,cache:0,poison:null,url:0,ping:0,fresh:0,ip:0},r:[" HTTP/2 200 OK",J," ","-{\"token\":\"eyJ0\",\"next\":\"/home\"}","+{\"token\":\"eyJ0\",\"next\":\"@@\"}"]},
+ "role":{sev:"Medium",title:"Accepted by the API",sum:"The API validates this field although the normal request never sends it. Try values such as admin.",ck:{reflected:1,cache:0,poison:null,url:0,ping:0,fresh:0,ip:0},r:["-HTTP/2 201 Created","+HTTP/2 422 Unprocessable Content",J," ","-{\"id\":5531,\"status\":\"open\"}","+{\"error\":\"role: '@@' is not one of [buyer, agent, admin]\"}"]},
+ "admin":{sev:"High",title:"Field gets saved",sum:"The API saves this field and returns it, so a user may be able to change their own permissions.",ck:{reflected:1,cache:0,poison:null,url:0,ping:0,fresh:0,ip:0},r:[" HTTP/2 200 OK",J," "," {"," \"id\":204,","-\"admin\":false","+\"admin\":\"@@\""," }"]},
+ "locale":{sev:"Info",title:"Changes the response",sum:"The language of messages follows this cookie. The value itself is not reflected.",ck:{reflected:0,cache:0,poison:0,url:0,ping:0,fresh:0,ip:0},r:[" HTTP/2 200 OK","-Content-Language: en","+Content-Language: und",J]},
+ "x-forwarded-host":{sev:"High",title:"Cache poisoning",sum:"The value lands in links inside the response, and the cache keeps it for users who don't send the header.",ck:{reflected:1,cache:1,poison:1,url:0,ping:0,fresh:0,ip:0,rewrite:0},r:[" HTTP/2 200 OK"," X-Cache: miss"," Cache-Control: public, max-age=600",J," ","-{\"next\":\"https://api.example.com/v2?page=2\"}","+{\"next\":\"https://@@/v2?page=2\"}"]},
+ "x-original-url":{sev:"High",title:"Path override",sum:"The backend routes on this header instead of the URL, so front-end path rules may not apply.",ck:{reflected:0,cache:0,poison:0,url:0,ping:0,fresh:0,ip:0,rewrite:0},r:["-HTTP/2 403 Forbidden","+HTTP/2 404 Not Found",J," ","-{\"error\":\"forbidden\"}","+{\"error\":\"no such route\"}"]},
+ "x-forwarded-scheme":{sev:"Low",title:"Triggers a redirect",sum:"Any value other than https makes the server redirect to the https address.",ck:{reflected:0,cache:0,poison:0,url:0,ping:0,fresh:1,ip:0,rewrite:1},r:["-HTTP/2 200 OK","+HTTP/2 301 Moved Permanently","+Location: https://api.example.com/"]}
+};
+const generic=()=>({sev:"Info",title:"Changes the response",sum:"The response differs every time this input is sent, and goes back to normal when the name is altered.",ck:{reflected:0,cache:0,poison:null,url:0,ping:0,fresh:0,ip:0},r:[" HTTP/2 200 OK",J,"-Content-Length: 912","+Content-Length: 938"]});
+const CHECKS=[["reflected","Value appears in the response"],["cache","Response shows a cache"],["poison","Cache poisoning works"],["url","Value gets URL-decoded"],["ping","Calls back to Collaborator"],["fresh","Reacts only to values not seen before"],["ip","Treats 127.0.0.1 differently"],["rewrite","Front end rewrites the header"]];
+const XF="x-forwarded-host",XS="x-forwarded-scheme";
+const KNOWN=[["GET","/health",{query:["debug"]}],["POST","/v2/auth/login",{body:["redirect"],header:[XS]}],["POST","/v2/auth/refresh",{}],["POST","/v2/auth/reset",{}],["GET","/v2/cart",{cookie:["locale"]}],["POST","/v2/cart",{}],["GET","/v2/orders",{query:["debug"],header:[XS]}],["POST","/v2/orders",{body:["role"]}],["GET","/v2/orders/{id}",{}],["PATCH","/v2/orders/{id}",{body:["role"]}],["DELETE","/v2/orders/{id}",{}],["GET","/v2/products",{query:["callback","preview"],header:[XF]}],["GET","/v2/products/{id}",{header:[XF]}],["GET","/v2/reports/export",{query:["template"]}],["GET","/v2/search",{query:["preview"],header:[XF]}],["GET","/v2/stats",{header:["x-original-url"]}],["GET","/v2/users/me",{cookie:["locale"]}],["PUT","/v2/users/me",{body:["admin"]}]];
+const SITEMAP=[["GET","/v2/categories",{query:["callback"]}],["GET","/v2/coupons",{}],["POST","/v2/coupons/redeem",{body:["role"]}],["GET","/v2/invoices/{id}",{query:["template"]}],["GET","/v2/notifications",{}],["POST","/v2/upload",{header:[XS]}]];
+const hiddenFor=(m,p)=>([...KNOWN,...SITEMAP].find(k=>k[0]===m&&k[1]===p)||[0,0,{query:["debug"]}])[2];
+
+/* ---------- scans: one entry per item in Param Miner's right-click menu ---------- */
+const KG=["Guess hidden inputs","Check for cache poisoning","Check server behaviour"];
+const POISON="If this works, other users can be served a broken page until the cache expires. Keep cache busters on and prefer a test environment.";
+const KINDS=[
+ {id:"query",g:0,name:"Query params",pm:"Guess query params",d:"Finds URL params the API accepts but never mentions, by sending many names in one request."},
+ {id:"header",g:0,name:"Headers",pm:"Guess headers",d:"Finds request headers that change the response, such as X-Forwarded-Host."},
+ {id:"cookie",g:0,name:"Cookies",pm:"Guess cookies",d:"Finds cookies the API reads but never sets."},
+ {id:"body",g:0,name:"Body params",pm:"Guess body params",d:"Finds form fields and JSON keys the API accepts. Runs on POST, PUT and PATCH."},
+ {id:"unkeyed",g:1,name:"Unkeyed param",pm:"Unkeyed param",unit:"param",n:8,get:1,warn:POISON,d:"Checks whether the cache ignores a param. Sends a marker value until it is cached, then asks again without it."},
+ {id:"fatget",g:1,name:"Fat GET",pm:"fat GET",unit:"param",n:7,get:1,warn:POISON,d:"Moves a param into the body of a GET request, then checks whether the cached page kept it."},
+ {id:"normparam",g:1,name:"Normalised param",pm:"normalised param",unit:"param",n:7,warn:POISON,d:"Checks whether the cache treats an encoded value and its decoded form as the same page."},
+ {id:"normpath",g:1,name:"Normalised path",pm:"normalised path",unit:"api",n:8,warn:POISON,d:"Checks whether the cache treats %3f in the path as a question mark."},
+ {id:"rails",g:1,name:"Rails param cloaking",pm:"rails param cloaking scan",unit:"param",n:7,get:1,warn:POISON,d:"Hides a second copy of a param behind utm_content with a semicolon, then checks whether the server reads it and the cache doesn't."},
+ {id:"port",g:1,name:"Unkeyed port",pm:"port-DoS",unit:"api",n:7,warn:POISON,d:"Adds a port to the Host header, then checks whether the cached page kept it."},
+ {id:"ssrf",g:2,name:"Detect scoped SSRF",pm:"Detect scoped-SSRF",unit:"host",n:40,d:"Checks whether a made-up subdomain in the Host header makes the server send the request somewhere else."},
+ {id:"ssrfx",g:2,name:"Exploit scoped SSRF",pm:"Exploit scoped-SSRF",unit:"host",n:100,warn:"Reaches hosts other than the one you picked. Make sure the whole domain is in scope.",d:"Tries subdomain names in the Host header to find internal hosts the server will reach."},
+ {id:"inject",g:2,name:"Server-side injection",pm:"Detect server-side injection",unit:"param",n:30,warn:"Can send about 1,000 requests for one param when its response times look promising.",d:"Sends pairs of values that differ only in escaping, then compares status codes and response times."},
+ {id:"transform",g:2,name:"Input transformation",pm:"input transformation",unit:"param",n:11,d:"Checks whether the server turns unusual encodings of a value back into plain text."},
+ {id:"mutate",g:2,name:"Header smuggling mutations",pm:"identify header smuggling mutations",unit:"api",n:110,d:"Looks for odd ways to write a header that slip past the front end and still reach the backend."}
+];
+const kind=id=>KINDS.find(k=>k.id===id);
+const GUESS=["query","header","cookie","body"],PSCAN=["unkeyed","fatget","normparam","rails","inject","transform"],LENS=["ssrf","ssrfx"];
+const enabled=new Set([...GUESS,"unkeyed","fatget","normparam"]);
+const QP={"GET /v2/orders":["status","page"],"GET /v2/products":["page","ref"],"GET /v2/search":["q"],"GET /v2/reports/export":["format"],"GET /v2/stats":["range"],"GET /v2/categories":["parent"],"GET /v2/notifications":["since"]};
+/* what each check turns up in this example */
+const CF={
+ unkeyed:{"GET /v2/products":{name:"ref",inp:"query param",sev:"High",title:"Cache ignores this param",sum:"The value is stored in the cached page, and users who never send this param get it back.",mark:"akzldka",ok:["The value appears in the response","The same request was sent 5 more times to fill the cache","A request with a different value still returned the first one"],req:["GET /v2/products?page=1&ref=akzldka&cb=k81x HTTP/2","Host: api.example.com"],r:[" HTTP/2 200 OK","-X-Cache: miss","+X-Cache: hit",J," ","-{\"share\":\"https://api.example.com/?ref=home\"}","+{\"share\":\"https://api.example.com/?ref=akzldka\"}"]}},
+ fatget:{"GET /v2/stats":{name:"range",inp:"query param",sev:"High",title:"GET body poisons the cache",sum:"The API reads this param from the body of a GET request, but the cache only looks at the URL.",mark:"30dq7wkz2",ok:["The API used the value from the body","The same request was sent 5 more times to fill the cache","A request without the value still returned it"],req:["GET /v2/stats?cb=p02m HTTP/2","Host: api.example.com","X-HTTP-Method-Override: POST","Content-Type: application/x-www-form-urlencoded","","range=30dq7wkz2"],r:[" HTTP/2 200 OK","-X-Cache: miss","+X-Cache: hit",J," ","-{\"range\":\"30d\",\"orders\":412}","+{\"range\":\"30dq7wkz2\",\"orders\":0}"]}},
+ normparam:{"GET /v2/search":{name:"q",inp:"query param",sev:"Low",title:"Cache decodes this param",sum:"An encoded and a plain value share one cached page, which makes other cache problems easier to exploit.",mark:"kkvjq%61mdk",ok:["The encoded value appears in the response","The same request was sent 5 more times to fill the cache","A request with the plain value returned the encoded one"],req:["GET /v2/search?q=kkvjq%61mdk&cb=t55c HTTP/2","Host: api.example.com"],r:[" HTTP/2 200 OK"," X-Cache: hit",J," ","-{\"query\":\"kkvjqamdk\",\"total\":0}","+{\"query\":\"kkvjq%61mdk\",\"total\":0}"]}},
+ port:{"GET /health":{name:"Host",inp:"header",sev:"Medium",title:"Cache ignores the port",sum:"A port in the Host header ends up in the cached page, so links can be pointed at a dead port.",mark:"41810",ok:["The port appears in the response","The same request was sent 5 more times to fill the cache","A normal request still returned the port"],req:["GET /health?cb=m3q8 HTTP/2","Host: api.example.com:41810"],r:[" HTTP/2 200 OK"," X-Cache: hit",J," ","-{\"self\":\"https://api.example.com/health\"}","+{\"self\":\"https://api.example.com:41810/health\"}"]}},
+ ssrf:{"GET /health":{name:"Host",inp:"header",sev:"Medium",title:"Host header changes routing",sum:"The server tries to reach the subdomain you name instead of answering itself. Turn on Exploit scoped SSRF to look for internal hosts.",mark:"q7zk2.example.com",ok:["A made-up subdomain gives a different error","An overlong name fails faster than a valid one","The difference stayed the same when repeated"],req:["GET /health HTTP/1.1","Host: q7zk2.example.com"],r:["-HTTP/1.1 200 OK","+HTTP/1.1 502 Bad Gateway"," Server: nginx"]}},
+ ssrfx:{"GET /health":{name:"Host",inp:"header",sev:"High",title:"Internal host reached",sum:"The server returned a page from jenkins.example.com, which does not resolve from outside.",mark:"jenkins.example.com",ok:["The answer differs from a made-up subdomain","The status is not an error page"],req:["GET / HTTP/1.1","Host: jenkins.example.com"],r:["-HTTP/1.1 502 Bad Gateway","+HTTP/1.1 200 OK","+X-Jenkins: 2.440"]}},
+ inject:{"GET /v2/orders":{name:"status",inp:"query param",sev:"High",title:"Response time depends on quoting",sum:"A broken single quote answers more slowly than an escaped one, which suggests the value reaches a query or a script.",mark:"x\\'z",ok:["The slow value stayed slower over 100 pairs","The same pair in an unknown param shows no difference, so it is not a firewall"],req:["GET /v2/orders?status=k2f9x\\'z HTTP/2","Host: api.example.com"],r:[" HTTP/2 200 OK","-Time: 41 ms (escaped quote)","+Time: 187 ms (broken quote)"]}},
+ transform:{"GET /v2/search":{name:"q",inp:"query param",sev:"Info",title:"Overlong UTF-8 is decoded",sum:"The server turns overlong UTF-8 back into normal letters, which can help a payload pass a filter.",mark:"zwrtxqvab7",ok:["The plain value appears in the response","The encoded value came back as plain text"],req:["GET /v2/search?q=%C1%BA%C1%B7%C1%B2 HTTP/2","Host: api.example.com"],r:[" HTTP/2 200 OK",J," ","-{\"query\":\"trowel\"}","+{\"query\":\"zwrtxqvab7\"}"]}},
+ mutate:{"POST /v2/orders":{name:"Content-Length",inp:"header",sev:"Info",title:"Front end misses a header variant",sum:"A header written with a tab before the colon reaches the backend unchecked. Not a problem alone, but it can carry other headers through.",mark:"\\t",ok:["The front end rejects the normal header","The backend, not the front end, rejects the variant","The variant with a valid value works"],req:["POST /v2/orders HTTP/1.1","Host: api.example.com","Content-Length\\t: z"],r:["-HTTP/1.1 400 Bad Request (front end)","+HTTP/1.1 400 Bad Request (backend)"]}}
+};
+function paramCount(p,k){const on=x=>get(k,"params: "+x),post=/^P/.test(p.method);
+  return (on("query")?(QP[label(p)]||[]).length:0)+(on("body")&&post?2:0)+(on("cookie")?1:0)+(on("xff")?1:0)+(on("rest")?(p.path.match(/\{/g)||[]).length:0)+(on("dummy")?1:0)+["scheme","scheme-host","scheme-path"].filter(on).length}
+function whyNot(p,k){const d=kind(k);
+  if(k==="body"&&!/^(POST|PUT|PATCH)$/.test(p.method))return "Needs a request with a body";
+  if(d.g===0)return listsOf(k).length?"":"No wordlist is on";
+  if(d.get&&/^P/.test(p.method))return "Needs a GET request";
+  if(d.unit==="param"&&!paramCount(p,k))return "No params to check";
+  if(d.unit==="host"&&S.apis.some(q=>q!==p&&q.kinds.includes(k)&&q.parts&&q.parts.some(a=>a.type===k&&!a.skip)))return "Once per target";
+  return ""}
+const checkSize=(p,k)=>kind(k).n*(kind(k).unit==="param"?paramCount(p,k):1);
+
+/* ---------- state ---------- */
+const S={kind:"",ovAll:false,view:"apis",res:"found",nt:"",apis:[],finds:[],sel:null,find:null,paused:false,tab:"cmp",log:[],lv:{Found:1,Info:1,Warning:1,Error:1,Debug:0},tail:true,seq:0,fseq:0};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const plural=(n,w)=>`${num(n)} ${w}${n===1?"":"s"}`;
+function shuffle(a,seed){a=a.slice();for(let i=a.length-1;i>0;i--){seed=(seed*1103515245+12345)&0x7fffffff;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const wc={};
+function wordsFor(ls){const k=ls.join();if(wc[k])return wc[k];let o=[];for(const id of ls){if(id==="core")o=o.concat(W.params);else if(id==="headers")o=o.concat(W.headers);else{const l=LISTS.find(x=>x.id===id);for(let i=1;i<=l.n;i++)o.push(l.name+" #"+i)}}return wc[k]=[...new Set(o)]}
+function listsOf(k){const o=x=>get(k,x),h=k==="header",l=[];
+  if(o("use basic wordlist"))l.push(h?"headers":"core");if(o("request")||o("response-headers")||o("response-body"))l.push("target");
+  if(o("use assetnote params"))l.push("assetnote");if(o("use bonus wordlist"))l.push("functions",h?"core":"headers","words");return l}
+const one=f=>f.inp||TYPES[f.type].one;
+const gp=p=>p.parts.filter(a=>a.words);
+function mkPart(p,k){
+  const skip=whyNot(p,k),d=kind(k);
+  if(skip)return d.g===0?null:{type:k,cells:[],stack:[],cur:0,done:true,skip,found:0};
+  if(d.g>0)return {type:k,cells:Array.from({length:checkSize(p,k)},()=>0),stack:[],cur:0,done:false,found:0,hit:CF[k]&&CF[k][label(p)]};
+  const lists=listsOf(k),words=shuffle(wordsFor(lists),p.id*7919+GUESS.indexOf(k)*131+17),fb=get(k,"force bucketsize"),b=fb>0?fb:Math.min(TYPES[k].bucket,get(k,"max bucketsize")),cells=[];
+  for(let lo=0;lo<words.length;lo+=b)cells.push({i:cells.length,lo,hi:Math.min(lo+b,words.length),nodes:[]});
+  const hid=new Set((p.hidden[k]||[]).map(w=>words.indexOf(w)).filter(i=>i>=0));
+  return {type:k,lists,words,b,cells,hid,cur:0,stack:[],done:false,found:0};
+}
+const order=k=>KINDS.findIndex(x=>x.id===k);
+function fill(p){p.parts=[];p.parts=[...p.kinds].sort((a,b)=>order(a)-order(b)).map(k=>mkPart(p,k)).filter(Boolean);p.sent=0;p.found=0;p.st="waiting"}
+const recount=p=>p.found=S.finds.filter(f=>f.a===p.id).length;
+function runKind(p,k){
+  p.parts=p.parts.filter(a=>a.type!==k);S.finds=S.finds.filter(f=>f.a!==p.id||f.type!==k);recount(p);
+  if(p.st==="stopped")p.parts.forEach(a=>{if(!a.done){a.done=true;a.skip="Stopped"}});
+  const a=mkPart(p,k);if(!p.kinds.includes(k))p.kinds.push(k);if(!a)return false;
+  p.parts.push(a);p.parts.sort((x,y)=>order(x.type)-order(y.type));
+  if(!a.done&&/done|stopped/.test(p.st))p.st="waiting";return !a.skip;
+}
+function dropKind(p,k){
+  p.parts=p.parts.filter(a=>a.type!==k||a.found);p.kinds=p.kinds.filter(x=>x!==k);
+  const a=p.parts.find(x=>x.type===k);if(a)a.done=true;
+  if(p.parts.every(a=>a.done)&&/waiting|running|paused/.test(p.st))p.st="done";
+}
+const has=(p,k)=>p.kinds.includes(k)&&p.parts.some(a=>a.type===k&&!a.skip);
+const mine=p=>p.parts.filter(a=>!a.skip&&p.kinds.includes(a.type));
+const shown=p=>p.parts.filter(a=>!a.skip);
+const usedKinds=()=>KINDS.filter(k=>S.apis.some(p=>shown(p).some(a=>a.type===k.id)));
+const onAll=k=>S.apis.every(p=>has(p,k)||whyNot(p,k));
+function setKind(k,on){
+  if(on){enabled.add(k);const n=S.apis.filter(p=>!has(p,k)&&runKind(p,k)).length;log("Info",null,`${kind(k).name} added to ${plural(n,"API")}`)}
+  else{enabled.delete(k);S.apis.forEach(p=>dropKind(p,k));log("Info",null,`${kind(k).name} taken off every API`)}
+}
+function onlyKind(p,k){KINDS.forEach(x=>{if(x.id!==k)dropKind(p,x.id)});if(!has(p,k))runKind(p,k);log("Info",p,`Now runs only ${kind(k).name}`)}
+function flip(p,k){if(has(p,k)){dropKind(p,k);log("Info",p,`${kind(k).name} taken off`)}else{runKind(p,k);log("Info",p,`${kind(k).name} added`)}}
+function mkApi(method,path,hidden,kinds){const p={id:++S.seq,method,path,hidden,kinds:[...kinds]};fill(p);S.apis.push(p);S.apis.sort((a,b)=>a.path.localeCompare(b.path)||a.method.localeCompare(b.method));return p}
+const label=p=>p.method+" "+p.path;
+const api=id=>S.apis.find(p=>p.id===id);
+function log(lv,p,msg,find){S.log.push({t:new Date(),lv,a:p?p.id:0,src:p?label(p):"All APIs",msg,find});if(S.log.length>3000)S.log.splice(0,500);if(!boot)addLine(S.log[S.log.length-1])}
+function begin(p){
+  if(p.sent){p.st="running";log("Info",p,"Running the scans that are left");return}
+  fill(p);p.st="running";p.sent=11;const n=p.parts.filter(a=>!a.skip).length;log("Info",p,`Started ${plural(n,"scan")}, ${num(gp(p).reduce((s,x)=>s+x.words.length,0))} names to test`);
+}
+function step(p){
+  if(p.st!=="running")return;
+  const a=p.parts.find(x=>!x.done);
+  if(!a){p.st="done";log("Info",p,p.found?`Finished, ${p.found} found`:"Finished, nothing found");return}
+  if(!a.words){a.cur++;p.sent++;if(a.cur>=a.cells.length){a.done=true;if(a.hit){a.found=1;addFind(p,a.type,a.hit.name,a.hit)}else log("Debug",p,`${kind(a.type).name}: nothing found`)}return}
+  if(!a.stack.length){
+    const c=a.cells[a.cur];if(!c){a.done=true;log("Debug",p,`${cap(TYPES[a.type].many)} finished`);return}
+    a.cur++;const n={lo:c.lo,hi:c.hi,d:0,st:"testing"};c.nodes.push(n);a.stack.push(n);return;
+  }
+  const n=a.stack.pop(),c=a.cells[a.cur-1];let hit=false;for(const h of a.hid)if(h>=n.lo&&h<n.hi)hit=true;
+  if(!hit){n.st="same";p.sent++;if(n.d===0&&(c.i+p.id*5)%67===7){p.sent+=2;log("Debug",p,`A ${TYPES[a.type].one} changed the response once but not again, so it was ignored`)}}
+  else if(n.hi-n.lo>1){
+    n.st="diff";p.sent+=3;const m=(n.lo+n.hi)>>1,L={lo:n.lo,hi:m,d:n.d+1,st:"wait"},R={lo:m,hi:n.hi,d:n.d+1,st:"wait"};c.nodes.push(L,R);a.stack.push(L,R);
+    log("Debug",p,`Response changed, narrowing it down from ${n.hi-n.lo} ${TYPES[a.type].many}`);
+  }else{n.st="found";p.sent+=14;a.found++;addFind(p,a.type,a.words[n.lo])}
+  if(a.stack.length)a.stack[a.stack.length-1].st="testing";
+}
+const low=t=>/^[A-Z]{2}/.test(t)?t:t[0].toLowerCase()+t.slice(1);
+function addFind(p,type,w,hit){
+  const f={id:++S.fseq,a:p.id,name:w,type,path:p.path,method:p.method,...(hit||FIND[w]||generic()),t:new Date(),fp:false};
+  S.finds.push(f);p.found++;log("Found",p,hit?`${kind(type).name} on ${w}: ${low(f.title)}`:`${cap(one(f))} ${w}: ${low(f.title)}`,f.id);
+  if(!boot&&!S.find&&S.sel===p.id)S.find=f.id;
+}
+let sentWin=[],budget=0,turn=0,rateNow=0;
+const allSent=()=>S.apis.reduce((s,p)=>s+p.sent,0);
+function tick(){
+  if(!S.paused){
+    const b=allSent(),th=val["thread pool size"],max=val["max requests per second"],per=130/(65+val["per-thread throttle"]);
+    budget=max?Math.min(budget+max*.13,Math.max(1,max*.13)):Infinity;
+    const spend=f=>{const x=allSent();f();budget-=allSent()-x};
+    let run=S.apis.filter(p=>p.st==="running");
+    while(run.length<th&&budget>0){const w=S.apis.find(p=>p.st==="waiting");if(!w)break;spend(()=>begin(w));run.push(w)}
+    run=run.slice(0,th);turn++;
+    run.forEach((_,i)=>{const p=run[(i+turn)%run.length];p.acc=Math.min(3,(p.acc||0)+per);while(p.acc>=1&&budget>0){p.acc--;spend(()=>step(p))}});
+    sentWin.push([performance.now(),allSent()-b]);
+  }
+  const t=performance.now();sentWin=sentWin.filter(x=>t-x[0]<3000);render();
+}
+const leftReq=()=>S.apis.reduce((s,p)=>s+(/running|waiting/.test(p.st)?p.parts.reduce((x,a)=>x+a.cells.length-partDone(a),0):0),0);
+const dur=x=>x<60?Math.max(1,Math.round(x))+" seconds":x<3600?Math.round(x/60)+" min":(x/3600).toFixed(1)+" hours";
+const sel=()=>api(S.sel);
+function select(id){S.sel=id;const c=S.finds.find(f=>f.id===S.find),f=S.finds.find(f=>f.a===id);if(!c||c.a!==id)S.find=f?f.id:null;if($("l-scope").value)drawLog()}
+
+/* ---------- render ---------- */
+const memo=new Map();let held=false;
+addEventListener("pointerdown",()=>held=true,true);for(const e of["pointerup","pointercancel"])addEventListener(e,()=>setTimeout(()=>held=false,0),true);
+function paint(id,html,force){if(memo.get(id)===html||held&&!force)return;const el=$(id),k=el.contains(document.activeElement)&&document.activeElement.dataset.k;memo.set(id,html);el.innerHTML=html;if(k){const n=el.querySelector(`[data-k="${k}"]`);if(n)n.focus({preventScroll:true})}}
+const txt=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+const partDone=a=>a.done?a.cells.length:a.cur-(a.stack.length?1:0);
+const pct=p=>{if(p.st==="done")return 100;let d=0,n=0;for(const a of p.parts){d+=partDone(a);n+=a.cells.length}return n?Math.min(99,Math.floor(100*d/n)):0};
+const groups=fs=>{const m=new Map();for(const f of fs){const k=f.type+" "+f.name;m.has(k)?m.get(k).push(f):m.set(k,[f])}return[...m.values()]};
+const same=f=>S.finds.filter(x=>x.type===f.type&&x.name===f.name);
+function render(){
+  const n=groups(S.finds.filter(f=>!f.fp)).length;txt("n-find",n?" "+n:"");
+  const span=sentWin.length>1?(sentWin[sentWin.length-1][0]-sentWin[0][0])/1000:0,rate=span>.5?Math.round(sentWin.reduce((s,x)=>s+x[1],0)/span):0;
+  const max=val["max requests per second"];rateNow=max?Math.min(rate,max):rate;
+  const busy=S.apis.some(p=>p.st==="running");
+  txt("rate",(S.paused?"paused":busy?rateNow:"idle")+(max?(busy&&!S.paused?" of ":", max ")+max+" req/s":busy&&!S.paused?" req/s, no limit":", no limit"));
+  if(!$("pop").hidden){const l=leftReq();txt("eta",S.paused?"The scan is paused.":!busy?"Nothing is running.":rateNow?`About ${dur(l/rateNow)} left at this speed.`:"Measuring speed.")}
+  if(S.view==="apis"){drawTarget();drawList();drawApi();drawInsp("insp-a")}
+  const uk=KINDS.filter(k=>S.apis.some(p=>has(p,k.id))).length;txt("n-kind",uk?` ${uk} on`:"");if(!$("menu").hidden)drawMenu();
+  if(S.view==="scans"){drawKinds();if(S.kind)txt("k-line",kindLine());else drawOv()}
+  if(S.view==="findings"){drawAll();drawInsp("insp-f")}
+}
+function drawTarget(){
+  const l=S.apis.filter(p=>mine(p).length),n=l.length,done=l.filter(p=>p.st==="done").length,pc=n?Math.floor(l.reduce((s,p)=>s+pct(p),0)/n):0;
+  txt("tg-sum",!n?"No API has a scan":done===n?`All ${n} APIs scanned`:`${done} of ${n} APIs scanned`);txt("tg-pct",pc+"%");$("tg-bar").style.width=pc+"%";
+  $("tg-track").setAttribute("aria-valuenow",pc);$("tg-track").classList.toggle("idle",S.paused||done===n);
+}
+function right(p){if(!mine(p).length)return p.found?p.found+" found":"No scans";const f=p.found?p.found+" found":"";return p.st==="running"?(S.paused?"Paused":pct(p)+"%"):p.st==="done"?(f||"Nothing"):p.st==="waiting"?"Waiting":cap(p.st)}
+const names=l=>l.length<4?l.join(", "):`${l.slice(0,2).join(", ")} and ${l.length-2} more`;
+function scanLine(p){const l=mine(p),i=l.findIndex(a=>!a.done);
+  if(!l.length)return "Pick a scan with Choose scans";
+  if(p.st==="running"&&i>=0)return `Now: ${kind(l[i].type).name}`+(l.length>1?`, ${i+1} of ${l.length} scans`:"");
+  return names(l.map(a=>kind(a.type).name))}
+function drawList(){
+  const q=$("ap-q").value.trim().toLowerCase(),w=$("ap-f").value;
+  const l=S.apis.filter(p=>label(p).toLowerCase().includes(q)&&(!w||(w.startsWith("k:")?has(p,w.slice(2)):w==="found"?p.found:w==="left"?p.st!=="done":p.st==="running")));
+  paint("queue",l.length?l.map(p=>`<li><button class="q" data-k="q${p.id}" data-api="${p.id}" aria-current="${p.id===S.sel}" title="${esc(label(p))}"><span class="mt">${p.method}</span><span class="path">${esc(p.path)}</span><span id="st${p.id}"></span><span class="ks" id="ks${p.id}"></span></button></li>`).join(""):`<li class="empty" style="padding:12px">No API matches. Clear the search or pick another filter.</li>`);
+  for(const p of l){if(!$("st"+p.id))continue;txt("st"+p.id,right(p));txt("ks"+p.id,scanLine(p));const kc="ks"+(p.st==="running"&&!S.paused?" on":""),ke=$("ks"+p.id);if(ke.className!==kc){ke.className=kc}ke.title=mine(p).map(a=>kind(a.type).name).join(", ");const c=p.st==="done"&&p.found?"got":"soft";if($("st"+p.id).className!==c)$("st"+p.id).className=c}
+}
+function now(p){
+  if(!mine(p).length)return "No scan picked for this API";
+  if(p.st==="done")return p.found?`Finished, ${p.found} found`:"Finished, nothing found";
+  if(p.st==="stopped")return "Stopped";
+  if(p.st==="paused"||S.paused&&p.st==="running")return "Paused";
+  if(p.st==="waiting")return "Waiting for its turn";
+  const a=p.parts.find(x=>!x.done);if(!a)return "Finishing";
+  if(!a.words)return `Checking: ${kind(a.type).name}`;
+  const n=a.stack[a.stack.length-1],w=TYPES[a.type].one;
+  if(n&&n.d>0)return n.hi-n.lo>1?`A ${w} changed the response. Narrowing it down, ${n.hi-n.lo} names left`:`A ${w} changed the response. Checking the last names`;
+  return `Testing ${TYPES[a.type].many}`;
+}
+function drawApi(){
+  const p=sel(),active=/running|paused|waiting/.test(p.st),pc=pct(p),total=gp(p).reduce((s,a)=>s+a.words.length,0);
+  txt("a-title",label(p));txt("a-pause",active?(p.st==="paused"?"Resume":"Pause"):"Scan again");$("a-stop").disabled=!active;
+  const tested=gp(p).reduce((s,a)=>s+a.cells.slice(0,partDone(a)).reduce((x,c)=>x+c.hi-c.lo,0),0);
+  txt("p-now",now(p));txt("p-pct",pc+"%");$("p-bar").style.width=pc+"%";$("p-track").classList.toggle("idle",p.st!=="running"||S.paused);$("p-track").setAttribute("aria-valuenow",pc);
+  txt("p-sub",`${num(tested)} of ${num(total)} names tested with ${plural(p.sent,"request")}`);
+  const cur=p.parts.find(x=>!x.done);
+  const cap1=(t,l)=>l.length?`<h2>${t}</h2><ul class="types">${l.map(li).join("")}</ul>`:"";
+  const li=a=>`<li class="${a===cur&&p.st==="running"?"on":""}"><span>${kind(a.type).name}</span><b class="${a.found?"got":"soft"}">${a.skip?a.skip:a.found?a.found+" found":a.done?"Nothing":a===cur&&p.st!=="waiting"?(p.st==="running"?"Testing":cap(p.st)):p.st==="stopped"?"Not tested":"Waiting"}</b></li>`;
+  paint("types",cap1("Guess hidden inputs",shown(p).filter(a=>a.words))+cap1("Check for problems",shown(p).filter(a=>!a.words)));
+  const fs=S.finds.filter(f=>f.a===p.id);
+  txt("t-found",`Found (${fs.length})`);txt("t-names",`All names (${num(total)})`);
+  if(S.res==="names")drawNames(p);
+  else paint("r-found",fs.length?`<ul class="finds">${fs.map(f=>`<li><button class="fi" data-f="${f.id}" data-k="f${f.id}" aria-current="${f.id===S.find}"><span><span class="nm">${esc(f.name)}</span> <span class="ds">${one(f)}${f.ok?", "+kind(f.type).name:""}</span></span><span class="sev ${f.sev}">${f.sev}</span><span class="ds">${f.sum}</span></button></li>`).join("")}</ul>`:`<p class="empty">${p.st==="done"?"No hidden inputs on this API. Try a larger wordlist, then scan it again.":p.st==="stopped"?"Nothing was found before the scan stopped.":"Nothing yet. Finds appear here as soon as they are confirmed."}</p>`);
+}
+function nameState(p,a,i){
+  const c=a.cells[Math.floor(i/a.b)];if(!c.nodes.length)return "Not tested yet";
+  let n=c.nodes[0];for(const x of c.nodes)if(i>=x.lo&&i<x.hi&&x.d>n.d)n=x;
+  return n.st==="found"?"Found":n.st==="same"?"No effect":p.st==="stopped"?"Not tested yet":"Testing now";
+}
+function drawNames(p){
+  if(!gp(p).some(a=>a.type===S.nt))S.nt="";
+  paint("nm-t",`<option value="">Any input type</option>`+gp(p).map(a=>`<option value="${a.type}" ${a.type===S.nt?"selected":""}>${cap(TYPES[a.type].many)}</option>`).join(""));
+  const q=$("nm-q").value.trim().toLowerCase(),out=[],top=[];let n=0;
+  for(const a of gp(p)){
+    if(S.nt&&a.type!==S.nt)continue;
+    if(!a.ord){const at=new Map(a.words.map((w,i)=>[w,i]));a.ord=wordsFor(a.lists).map(w=>at.get(w))}
+    for(const i of a.ord){if(q&&!a.words[i].toLowerCase().includes(q))continue;n++;if(a.hid.has(i)&&nameState(p,a,i)==="Found")top.push([a,i]);else if(out.length<150)out.push([a,i])}
+  }
+  out.unshift(...top);out.length=Math.min(150,out.length);
+  const hasBody=p.parts.some(a=>a.type==="body");
+  txt("nm-why",`APIs that use the same wordlists get the same names, in the same order. ${hasBody?"This one also gets body params, because it is a "+p.method+" request.":"This one gets no body params, because "+p.method+" requests don't normally carry a body."}`);
+  paint("names",n?`<table class="names"><thead><tr><th>Name</th><th>Input</th><th>Result</th></tr></thead><tbody>${out.map(([a,i])=>{const [w,v]=a.words[i].split("~"),st=nameState(p,a,i);return `<tr><td class="nm">${esc(w)}${v?` <span class="soft">with value ${esc(v)}</span>`:""}</td><td class="soft">${cap(TYPES[a.type].one)}</td><td class="${st==="Found"?"hit":st==="Testing now"?"":"soft"}">${st}</td></tr>`}).join("")}</tbody></table>${n>150?`<p class="empty">Showing 150 of ${num(n)}. Search to narrow the list.</p>`:""}`:`<p class="empty">This name is not in the wordlists used here. Scan again with a larger list to include it.</p>`);
+}
+const RANK={High:0,Medium:1,Low:2,Info:3};
+function filtered(){const q=$("ff-q").value.toLowerCase(),s=$("ff-sev").value,t=$("ff-type").value,fp=$("ff-fp").getAttribute("aria-pressed")==="true";return groups(S.finds.filter(f=>(fp||!f.fp)&&(!s||f.sev===s)&&(!t||f.type===t)&&(f.name+" "+f.method+" "+f.path).toLowerCase().includes(q))).sort((a,b)=>RANK[a[0].sev]-RANK[b[0].sev]||b.length-a.length||a[0].id-b[0].id)}
+function drawAll(){
+  const g=filtered();
+  paint("all-find",g.length?`<table><thead><tr><th>Name</th><th>Input</th><th>Found on</th><th>Result</th><th>Severity</th></tr></thead><tbody>${g.map(fs=>{const f=fs[0];return `<tr data-f="${f.id}" aria-selected="${fs.some(x=>x.id===S.find)}" class="${f.fp?"fp":""}"><td><button class="name" data-k="g${f.id}">${esc(f.name)}</button></td><td>${cap(one(f))}</td><td>${fs.length>1?`<b>${fs.length} APIs</b>`:esc(f.method+" "+f.path)}</td><td>${f.title}</td><td><span class="sev ${f.sev}">${f.sev}</span></td></tr>`}).join("")}</tbody></table>`:`<p class="empty">${S.finds.length?"No finding matches these filters. Clear the search or pick another severity.":"No findings yet. They appear here while the scan runs."}</p>`);
+}
+const PROBE=CANARY+"k3";
+function reqLines(f){
+  if(f.req)return f.req;
+  const p=f.name+"="+PROBE,l=[`${f.method} ${f.path.replace("{id}","5531")}${f.type==="query"?"?"+p:""} HTTP/2`,`Host: ${TARGET}`,"Authorization: Bearer eyJ0"];
+  if(f.type==="header")l.push(`${f.name}: ${PROBE}`);if(f.type==="cookie")l.push(`Cookie: ${p}`);
+  if(f.type==="body")l.push("Content-Type: application/json","",`{"note":"test","${f.name}":"${PROBE}"}`);return l;
+}
+const hl=(s,m)=>esc(s).split(esc(m)).join(`<mark>${esc(m)}</mark>`);
+function drawInsp(id){
+  const f=S.finds.find(x=>x.id===S.find);
+  if(!f){paint(id,`<div class="insp"><p class="empty">Select a finding to see what changed in the response and which follow-up checks passed.</p></div>`);return}
+  const all=same(f),mk=f.mark||PROBE;
+  const lines=S.tab==="req"?reqLines(f).map(l=>`<div>${hl(l,mk)||" "}</div>`):f.r.filter(l=>S.tab==="cmp"||l[0]!=="-").map(l=>`<div class="${S.tab==="cmp"?(l[0]==="+"?"p":l[0]==="-"?"m":""):""}">${S.tab==="cmp"?esc(l[0]||" ")+" ":""}${hl(l.slice(1).replace("@@",PROBE),mk)||" "}</div>`);
+  paint(id,`<div class="insp"><h1>${esc(f.name)}</h1><p class="where">${cap(one(f))} on ${esc(f.method+" "+f.path)}</p><p class="sum"><span class="sev ${f.sev}">${f.sev}</span>. ${f.sum}</p>
+  <div class="acts"><button class="btn go" data-k="rep" data-do="rep">Send to Repeater</button><button class="btn" data-k="cp" data-do="copy">Copy request</button><button class="btn" data-k="fp" data-do="fp" aria-pressed="${f.fp}">False positive</button></div>
+  ${all.length>1?`<h2>Found on ${all.length} APIs</h2><ul class="also">${all.map(x=>`<li><button data-f="${x.id}" data-k="s${x.id}" aria-current="${x.id===f.id}"><span class="mt">${x.method}</span>${esc(x.path)}</button></li>`).join("")}</ul>`:""}
+  <h2>Evidence</h2><div class="seg" role="tablist">${[["cmp","Compare"],["req","Request"],["res","Response"]].map(t=>`<button role="tab" data-k="t${t[0]}" data-tab="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join("")}</div>
+  <div class="http" tabindex="0">${lines.join("")}</div>${S.tab==="cmp"?`<p class="soft" style="margin-top:6px">− is the normal response, + is what changes when this input is sent.</p>`:""}
+  ${f.ok?`<h2 style="margin-top:18px">How it was confirmed</h2><ol class="steps">${f.ok.map(x=>`<li>${x}</li>`).join("")}</ol><p class="soft">Found by the ${kind(f.type).name} scan.</p></div>`:`<h2 style="margin-top:18px">Follow-up checks</h2><ul class="checks">${CHECKS.filter(c=>c[0]!=="rewrite"||f.type==="header").map(([k,l])=>{const v=f.ck[k];return `<li><span>${l}</span><b class="${v?"y":v===0?"n":"u"}">${v?"Yes":v===0?"No":"Not tested"}</b></li>`}).join("")}</ul></div>`}`);
+}
+
+/* ---------- log ---------- */
+function visible(l){const q=$("l-q").value.toLowerCase();return S.lv[l.lv]&&(!$("l-scope").value||l.a===S.sel)&&(!q||(l.src+" "+l.msg).toLowerCase().includes(q))}
+const lineHtml=l=>`<div class="ln ${l.lv}"><time>${l.t.toTimeString().slice(0,8)}</time><span class="lv">${l.lv}</span><span class="src" title="${esc(l.src)}">${esc(l.src)}</span><span class="msg">${l.find?`<button data-open="${l.find}">${esc(l.msg)}</button>`:esc(l.msg)}</span></div>`;
+function addLine(l){txt("last",l.msg+"  ("+l.src+")");if(!visible(l))return;const b=$("lines");if(b.querySelector(".empty"))b.innerHTML="";b.insertAdjacentHTML("beforeend",lineHtml(l));if(b.children.length>1200)b.firstChild.remove();if(S.tail)b.scrollTop=b.scrollHeight}
+function drawLog(){const v=S.log.filter(visible),b=$("lines");b.innerHTML=v.length?v.slice(-1200).map(lineHtml).join(""):`<p class="empty" style="padding:10px 14px">${S.log.length?"No log line matches these filters.":"The log is empty. New activity shows up here."}</p>`;if(S.tail)b.scrollTop=b.scrollHeight}
+function drawLvls(){$("lvls").innerHTML=Object.keys(S.lv).map(k=>`<button class="btn sm" data-lv="${k}" aria-pressed="${!!S.lv[k]}">${k}</button>`).join("")}
+
+/* ---------- settings ---------- */
+/* Every setting: [Param Miner name, label, default, help, {k:only these scans, pm:Param Miner's own default when ours differs, is:"new"}]
+   A group's third item lists the scans that use it. Groups without one are shared by the whole extension. */
+const CB=[...GUESS,"unkeyed","fatget","normparam","rails","port","transform","mutate"];
+const SET=[
+ ["Speed",[
+  ["thread pool size","Threads",8,"Each thread scans one API at a time. Lower this for fragile targets."],
+  ["max requests per second","Max requests per second",50,"For the whole scan, all threads together. 0 means no limit.",{is:"new"}],
+  ["per-thread throttle","Delay between requests (ms)",0,"How long each thread waits before its next request."],
+  ["back off","Slow down on 429 or 503",true,"Halves the speed when the server says it is overloaded.",{is:"new"}]]],
+ ["Which requests to scan",[
+  ["filter","Request contains","","Only scan requests that contain this text. Leave empty for all."],
+  ["resp-filter","Response contains","","Only scan requests whose response contains this text."],
+  ["mimetype-filter","Response type contains","","Only scan responses of this type, such as json."],
+  ["filter HTTP","HTTPS only",false,"Skips plain HTTP requests."],
+  ["skip vulnerable hosts","Stop at the first find on a host",false,"Skips the rest of a host once something is reported on it."],
+  ["infinite scan","Repeat forever",false,"Starts over when every scan has finished, until you stop it."],
+  ["live scan","Scan in-scope traffic as it arrives",false,"Runs your scans on every in-scope request that goes through the proxy."]]],
+ ["Skip similar requests",[
+  ["use key","Skip requests that look the same",true,"Two requests look the same when every item turned on below matches."],
+  ["key path","Compare the path",true,"Keep this on to scan every API.",{pm:false,why:"With it off, APIs that share a method, status and content type are skipped."}],
+  ["key method","Compare the method",true,"GET and POST on one path count as two APIs."],
+  ["key status","Compare the status code",true,"Uses the status of the original response."],
+  ["key content-type","Compare the content type",true,"Uses the type of the original response."],
+  ["key server","Compare the Server header",true,"Uses the Server header of the original response."],
+  ["key input name","Compare the param name",true,"For scans that check one param at a time."],
+  ["key header names","Compare response header names",false,"Compares names only, not values."]]],
+ ["Reporting",[
+  ["skip flagged hosts","Report each host once",false,"Doesn't report more issues on a host that already has one."],
+  ["flag new domains","Mark hosts with no earlier issues",false,"Changes the issue title when the site map has nothing else on that host."],
+  ["report to organizer","Send finds to Organizer",false,"Adds each find to Burp's Organizer tab."]]],
+ ["Wordlists",[
+  ["use basic wordlist","Core wordlist",true,"The curated Param Miner list."],
+  ["use bonus wordlist","General wordlist",false,"Adds PHP functions and common words. Much larger."],
+  ["use assetnote params","Assetnote wordlist",false,"Adds 29,993 params collected by Assetnote."],
+  ["use custom wordlist","Your own wordlist",false,"Uses the file below."],
+  ["custom wordlist path","Path to your wordlist","","A text file with one word per line.",{pm:"/usr/share/dict/words"}],
+  ["request","Words from the request",true,"Reuses names already present in the request."],
+  ["response-headers","Words from response headers",true,"Reuses words found in the response headers."],
+  ["response-body","Words from the response body",true,"Reuses words found in the page."],
+  ["learn observed words","Learn from browsing",false,"Collects words from every response Burp passively scans."],
+  ["dynamic keyload","Learn while scanning",false,"Adds words from every response during the scan. Powerful but unstable."],
+  ["bruteforce","Keep going with brute force",false,"When all lists run out, keeps trying generated names until you stop the scan."],
+  ["skip boring words","Skip well-known headers",true,"Leaves out headers such as Host and User-Agent.",{k:["header"]}],
+  ["only report unique params","Report each name once",false,"Skips names already reported on another API."]],GUESS],
+ ["How names are sent",[
+  ["force bucketsize","Fixed names per request",-1,"Use -1 to work it out for each API."],
+  ["max bucketsize","Most names per request",65536,"Upper limit when the number is worked out automatically."],
+  ["max param length","Longest name",32,"Longer names are cut to this length."],
+  ["canary","Marker value","zwrtxqva","Sent as the value, then searched for in responses."],
+  ["force canary","Replace the marker value","","Sends exactly this value instead. Useful with blind mode."],
+  ["fuzz detect","Send values that cause errors",false,"Adds characters that tend to break parsers to each value."],
+  ["carpet bomb","Blind mode",false,"Sends every name but never looks at the responses. Only useful when you watch for callbacks yourself."],
+  ["auto-nest params","Guess inside nested JSON",false,"Tries names in deeper objects. Might not work.",{k:["body"]}],
+  ["lowercase headers","Lowercase header names",true,"Fewer names to send.",{k:["header"]}],
+  ["include Hyphenated-Pascal-Case headers","Also send Capitalised-Names",false,"For servers that care about case. Overrides the lowercase setting.",{k:["header"]}],
+  ["try -_ bypass","Also try _ instead of -",false,"Gets past front ends that filter by header name.",{k:["header"]}],
+  ["identify smuggle mutations","Also try smuggled headers",false,"Looks for header variants that slip past the front end, then guesses with them.",{k:["header"]}]],GUESS],
+ ["Accuracy",[
+  ["baseline size","Normal responses to compare with",4,"Raise it for pages that change on every load.",{k:GUESS}],
+  ["confirmations","Repeats to confirm a find",5,"Raise it to get fewer false positives.",{k:GUESS}],
+  ["quantitative diff keys","Measurements to compare","time","time finds inputs that only slow the server down. Leave empty to scan faster.",{k:GUESS}],
+  ["quantitative confirmations","Repeats to confirm a timing find",50,"Used only for measurements such as time.",{k:GUESS}],
+  ["quantile factor","Timing strictness",2,"From 1 to 10. Higher gives fewer false positives, lower misses less."],
+  ["require consistent evidence","Ignore less reliable finds",true,"Drops follow-up results that did not repeat every time.",{k:GUESS}]],[...GUESS,"inject"]],
+ ["After something is found",[
+  ["probe identified params","Work out what the input expects",true,"Runs the follow-up checks shown in finding details."],
+  ["try cache poison","Test for cache poisoning",true,"Checks whether a cached page keeps your value."],
+  ["twitchy cache poison","Include values that aren't reflected",false,"Catches more cache poisoning, with more false positives."],
+  ["poison only","Only report cache poisoning",false,"Hides inputs that can't poison the cache."],
+  ["scan identified params","Run Burp's active scan",false,"Burp Suite Professional only."],
+  ["name in issue","Put the name in the issue title",false,"For the issues list in Burp's site map."],
+  ["probe header transformations","Detect header rewriting",true,"Uses HTTP/1.1 and requests padded to the server's size limit.",{k:["header"]}]],GUESS],
+ ["Requests inside a tunnel",[
+  ["tunnelling retry count","Failures before giving up",20,"How many times in a row the inner response may be missing."],
+  ["abort on tunnel failure","Give up when the tunnel fails",true,"Stops the scan of that API after the limit above."]],GUESS],
+ ["Cached responses",[
+  ["skip uncacheable","Skip responses that can't be cached",false,"Useful when you only care about cache poisoning.",{k:GUESS,is:"fixed"}]],GUESS],
+ ["Params to check",[
+  ["params: query","Query params",true,"Params already in the URL."],
+  ["params: body","Body params",true,"Params already in the body."],
+  ["params: cookie","Cookies",false,"Cookies already in the request."],
+  ["params: rest","Path segments",false,"Parts of the path that look like values, such as an id."],
+  ["params: xff","X-Forwarded-For",false,"Checks this header as if it were a param."],
+  ["params: dummy","Add an extra param",false,"Lets the scan run on requests that have no params."],
+  ["dummy param name","Name of the extra param","utm_campaign","Used only when the extra param is on."],
+  ["params: scheme",":scheme",false,"HTTP/2 only."],
+  ["params: scheme-host","Host inside :scheme",false,"HTTP/2 only. Adds a made-up host and checks it."],
+  ["params: scheme-path","Path inside :scheme",false,"HTTP/2 only. Adds a made-up path and checks it."]],PSCAN],
+ ["Internal hosts",[
+  ["overlong-detection","Use overlong DNS names",true,"Compares a name DNS can't accept with one it can.",{k:["ssrf"]}],
+  ["auto-scan for proxyable destinations","Look for internal hosts right away",true,"Starts trying subdomains as soon as routing is confirmed.",{k:["ssrf"]}],
+  ["mining: filter 500s","Ignore 5xx answers",true,"Doesn't report hosts that only return server errors."],
+  ["subdomains-builtin","Built-in subdomain list",true,"Common names such as jenkins and staging."],
+  ["subdomains-generic","Your subdomain list","","Path to a text file with one name per line."],
+  ["subdomains-specific","List for each domain","","A path with $domain in it, such as /subdomains/$domain."],
+  ["external subdomain lookup","Look up subdomains online",false,"Sends the target's domain name to ip.thc.org."],
+  ["deep-scan","Try the whole list",false,"Doesn't stop after about 100 names without a result."],
+  ["inherit request path","Keep the request path",false,"Uses the path of the API instead of /.",{k:["ssrfx"]}]],LENS],
+ ["Cache busters",[
+  ["include query-param in cachebusters","Unique query param",true,"Makes each request a page nobody else will be served."],
+  ["include origin in cachebusters","Unique Origin header",true,"Helps when the cache ignores the query string."],
+  ["include via in cachebusters","Unique Via header",true,"Helps when the cache ignores the query string."],
+  ["include path in cachebusters","Unique path",false,"Can break routing on some servers."],
+  ["misc header cachebusters","Unique Accept and User-Agent",false,"Also changes Accept-Encoding."],
+  ["custom header cachebuster","Your own header","","Name of another header to make unique."]],CB],
+ ["Automatic mining",[
+  ["enable auto-mine","Guess on proxy traffic",false,"Guesses inputs by itself as you browse."],
+  ["auto-mine params","Guess params",false,"Used only when guessing on proxy traffic is on."],
+  ["auto-mine headers","Guess headers",false,"Used only when guessing on proxy traffic is on."],
+  ["auto-mine cookies","Guess cookies",false,"Used only when guessing on proxy traffic is on."]]],
+ ["Other Burp traffic",[
+  ["Add 'fcbz' cachebuster","Add a fixed cache buster",false,"Adds fcbz=1 to every Burp request, so your manual tests don't reach other users."],
+  ["Add dynamic cachebuster","Add a changing cache buster",false,"Makes every Burp request unique, so you never see a cached page."]]]
+];
+const LEFT=[["max one per host","Would stop after one API, and Param Miner no longer uses it."],["max one per host+status","Same reason."],["rotation interval","Param Miner's own help says it doesn't work."],["rotation increment","Param Miner's own help says it doesn't work."],["I read the docs","Only hid a reminder message."]];
+const FLAT=SET.flatMap(g=>g[1]),DEFV={};FLAT.forEach(s=>DEFV[s[0]]=s[2]);
+const val={...DEFV},over={};KINDS.forEach(k=>over[k.id]={});
+const get=(k,key)=>k&&key in over[k]?over[k][key]:val[key];
+const usedBy=(g,s)=>s[4]&&s[4].k?s[4].k.filter(k=>g[2]&&(g[2].includes(k))):g[2];
+const LIMIT={"thread pool size":[1,100],"max requests per second":[0,10000],"per-thread throttle":[0,60000],"quantile factor":[1,10],"confirmations":[1,1000],"quantitative confirmations":[1,10000],"baseline size":[1,100],"force bucketsize":[-1,65536],"max bucketsize":[1,65536],"max param length":[1,1000],"tunnelling retry count":[1,1000]};
+function setVal(key,v,k){const d=DEFV[key];if(typeof d==="number"){v=v===""||!isFinite(v)?d:Math.round(+v);if(LIMIT[key])v=Math.max(LIMIT[key][0],Math.min(LIMIT[key][1],v))}
+  if(k){if(v===val[key])delete over[k][key];else over[k][key]=v}else val[key]=v;drawSpeed()}
+function drawSpeed(){
+  document.querySelectorAll("[data-v]").forEach(e=>{const v=val[e.dataset.v];if(e.type==="checkbox")e.checked=v;else if(e!==document.activeElement||+e.value!==v)e.value=v});
+  const c=[val["thread pool size"],val["max requests per second"],val["per-thread throttle"]].join();
+  document.querySelectorAll("[data-pre]").forEach(b=>b.setAttribute("aria-selected",b.dataset.pre===c));
+}
+const onOff=v=>v===true?"on":v===false?"off":v===""?"empty":v;
+function setHtml(k,q,only){
+  return SET.map(g=>{const r=g[1].filter(s=>{const u=usedBy(g,s);if(k&&!(u&&u.includes(k)))return false;const c=k?s[0] in over[k]:val[s[0]]!==s[2];return(!only||c)&&(g[0]+" "+s[0]+" "+s[1]+" "+s[3]).toLowerCase().includes(q)}).map(s=>{
+    const [key,n,d,desc,o={}]=s,id="s_"+(k||"all")+"_"+key.replace(/\W/g,"_"),v=get(k,key),c=k?key in over[k]:v!==d;
+    const note=o.is==="new"?"New, not in Param Miner":`Param Miner: <code>${esc(key)}</code>`+("pm" in o?`, ${esc(onOff(o.pm))} by default`:"")+(o.is==="fixed"?", shown there but no longer working":"");
+    return `<div class="row ${c?"chg":""}"><div><label for="${id}" data-chg="${k?"Only this scan":"Changed"}">${esc(n)}</label><p>${esc(desc)}${o.why?" "+esc(o.why):""}</p><p class="pm">${note}</p></div><div class="ctl">${c?`<button class="btn sm" data-rs="${esc(key)}" data-rk="${k||""}">${k?"Use shared value":"Reset"}</button>`:""}${typeof d==="boolean"?`<input class="sw" type="checkbox" role="switch" id="${id}" data-s="${esc(key)}" data-sk="${k||""}" ${v?"checked":""}>`:`<input class="field" type="${typeof d==="number"?"number":"text"}" id="${id}" data-s="${esc(key)}" data-sk="${k||""}" value="${esc(v)}">`}</div></div>`}).join("");
+    return r?`<h2>${g[0]}</h2>${r}`:""}).join("");
+}
+function drawSet(){
+  if(S.view==="scans")return drawKind();
+  const q=$("s-q").value.trim().toLowerCase(),only=$("s-chg").getAttribute("aria-pressed")==="true",h=setHtml("",q,only);
+  const left=only?"":LEFT.filter(l=>(l[0]+" "+l[1]).toLowerCase().includes(q)).map(l=>`<div class="row"><div><b><code>${l[0]}</code></b><p>${l[1]}</p></div></div>`).join("");
+  $("s-list").innerHTML=(h||left)?h+(left?`<h2>Left out on purpose</h2>${left}`:""):`<p class="empty">${only&&!q?"Every setting is at its default.":"No setting matches this search."}</p>`;
+}
+
+/* ---------- scans tab ---------- */
+function kindState(k){let run=0,done=0,skip=0,n=0;for(const p of S.apis){const a=p.parts.find(x=>x.type===k);if(!a||!p.kinds.includes(k))continue;if(a.skip)skip++;else{n++;a.done?done++:run++}}return{run,done,skip,n,found:groups(S.finds.filter(f=>f.type===k&&!f.fp)).length}}
+function drawKinds(){
+  const every1=k=>onAll(k)&&S.apis.some(p=>has(p,k)),every=i=>KINDS.filter(k=>k.g===i).every(k=>every1(k.id));
+  paint("k-list",`<div class="kd" style="margin-top:8px" aria-current="${!S.kind}"><button data-k="kd0" data-kind=""><b>Every API and its scans</b></button></div>`+KG.map((g,i)=>`<div class="kg"><h2>${g}</h2><button class="btn sm" data-k="ka${i}" data-kall="${i}">${every(i)?"Turn all off":"Turn all on"}</button></div><ul>${KINDS.filter(k=>k.g===i).map(k=>{const s=kindState(k.id),own=Object.keys(over[k.id]).length;return `<li class="kd" aria-current="${S.kind===k.id}"><button data-k="kd${k.id}" data-kind="${k.id}"><b>${k.name}</b><span class="${s.n&&s.found?"got":"soft"}">${s.n?(every1(k.id)?"All APIs":plural(s.n,"API"))+(s.found?`, ${s.found} found`:""):"Off"}</span>${own?`<span class="soft own">${plural(own,"own setting")}</span>`:""}</button><input class="sw ${s.n&&!every1(k.id)?"part":""}" type="checkbox" role="switch" data-k="kt${k.id}" data-ktog="${k.id}" aria-label="Run ${k.name} on every API" title="${every1(k.id)?"Take this scan off every API":"Add this scan to every API it fits"}" ${every1(k.id)?"checked":""}></li>`}).join("")}</ul>`).join(""));
+}
+function cellOf(p,k){const a=p.parts.find(x=>x.type===k&&!x.skip);
+  if(!a){const w=whyNot(p,k);return w?["–","no",w]:["Off","off","Add this scan"]}
+  if(a.found)return[a.found+" found","hit","See the results"];if(a.done)return["Done","done","See the results"];
+  if(p.st==="stopped")return["Stopped","wait","Take this scan off"];
+  if(p.st==="running"&&p.parts.find(x=>!x.done)===a)return[S.paused?"Paused":Math.floor(100*partDone(a)/a.cells.length)+"%","run","Running now. Click to take it off"];
+  return[p.st==="paused"?"Paused":"Waiting","wait","Take this scan off"]}
+function drawOv(){
+  const ks=S.ovAll?KINDS:usedKinds();
+  paint("ov-w",ks.length?`<table id="ov-t"><thead><tr><th>API</th>${ks.map(k=>`<th><button data-k="oh${k.id}" data-kind="${k.id}" title="Open settings">${k.name}</button></th>`).join("")}</tr></thead><tbody>${S.apis.map(p=>`<tr><td><button class="api" data-k="oa${p.id}" data-goapi="${p.id}" title="Open this API"><span class="mt">${p.method}</span>${esc(p.path)}</button></td>${ks.map(k=>`<td><button data-k="c${p.id}${k.id}" id="c${p.id}_${k.id}" data-cell="${p.id}:${k.id}"></button></td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="empty">No API has a scan yet. Turn one on in the list, or show the scans that are off.</p>`);
+  for(const p of S.apis)for(const k of ks){const e=$(`c${p.id}_${k.id}`);if(!e)continue;const [t,c,h]=cellOf(p,k.id);if(e.textContent!==t)e.textContent=t;if(e.className!=="cell "+c)e.className="cell "+c;e.title=`${label(p)}, ${k.name}: ${h}`;e.disabled=c==="no"}
+}
+function kindLine(){const k=S.kind,s=kindState(k);
+  return s.n?`Runs on ${s.n} of ${plural(S.apis.length,"API")}. Finished on ${s.done}, ${s.found?s.found+" found":"nothing found so far"}.`:"Off. Turn it on in the list for every API, or pick single APIs in the overview."}
+function drawKind(){
+  $("ov").hidden=!!S.kind;$("k-one").hidden=!S.kind;if(!S.kind)return;
+  const d=kind(S.kind),q=$("k-q").value.trim().toLowerCase(),only=$("k-chg").getAttribute("aria-pressed")==="true";
+  $("k-head").innerHTML=`<h1>${d.name}</h1><p class="pm">Param Miner: <code>${d.pm}</code></p><p class="kdsc">${d.d}</p>${d.warn?`<p class="warn">${d.warn}</p>`:""}`;
+  txt("k-line",kindLine());
+  $("k-set").innerHTML=setHtml(S.kind,q,only)||`<p class="empty">${only&&!q?"This scan uses the shared value of every setting.":!q?"This scan has no settings of its own.":"No setting of this scan matches this search."}</p>`;
+}
+
+/* ---------- actions ---------- */
+let tt;function toast(m){$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2200)}
+function copy(t,m){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m),()=>toast("The browser blocked copying"))}
+function go(v){S.view=v;document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));for(const x of["apis","scans","findings","settings"])$("v-"+x).hidden=x!==v;if(v==="findings"&&!S.find){const g=filtered()[0];if(g)S.find=g[0].id}if(v==="settings"||v==="scans")drawSet();render()}
+function press(el){const v=el.getAttribute("aria-pressed")!=="true";el.setAttribute("aria-pressed",v);return v}
+function theme(t){document.documentElement.dataset.theme=t;$("theme").textContent=t==="dark"?"Light theme":"Dark theme"}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,tr[data-f]");if(!t)return;const d=t.dataset,row=e.target.closest("[data-f]");
+  const pick=id=>{const f=S.finds.find(x=>x.id===id);if(!f)return;if(S.view!=="findings")select(f.a);S.find=id};
+  if(d.view){if(d.view==="apis"){const f=S.finds.find(x=>x.id===S.find);if(f)S.sel=f.a}go(d.view)}
+  else if(d.api){select(+d.api);render()}
+  else if(d.res){S.res=d.res;document.querySelectorAll("[data-res]").forEach(b=>b.setAttribute("aria-selected",b===t));$("r-found").hidden=d.res!=="found";$("r-names").hidden=d.res!=="names";render()}
+  else if(d.open){pick(+d.open);if(S.view==="settings"){S.sel=S.finds.find(x=>x.id===S.find).a;go("apis")}render()}
+  else if(d.tab){S.tab=d.tab;render()}
+  else if(d.lv){S.lv[d.lv]=!S.lv[d.lv];drawLvls();$("lvls").querySelector(`[data-lv=${d.lv}]`).focus();drawLog()}
+  else if(d.rs){d.rk?delete over[d.rk][d.rs]:setVal(d.rs,DEFV[d.rs]);drawSet();render()}
+  else if(d.goapi){select(+d.goapi);go("apis")}
+  else if(d.cell){const [i,k]=d.cell.split(":"),p=api(+i),c=cellOf(p,k)[1];if(c==="hit"||c==="done"){select(p.id);const f=S.finds.find(f=>f.a===p.id&&f.type===k);if(f)S.find=f.id;go("apis")}else{flip(p,k);render()}}
+  else if(d.only){const p=api(S.menuFor);onlyKind(p,d.only);drawMenu(1);render()}
+  else if(d.kind!==undefined){S.kind=d.kind;$("k-q").value="";$("k-col").scrollTop=0;drawKind();render()}
+  else if(d.kall){const ks=KINDS.filter(k=>k.g===+d.kall),on=!ks.every(k=>onAll(k.id));ks.forEach(k=>setKind(k.id,on));drawKind();render()}
+  else if(d.do){const f=S.finds.find(x=>x.id===S.find);if(d.do==="rep")toast("Sent to Repeater");if(d.do==="copy")copy(reqLines(f).join("\r\n"),"Request copied");if(d.do==="fp"){const v=!f.fp,a=same(f);a.forEach(x=>x.fp=v);toast((v?"Marked as false positive":"Restored")+(a.length>1?` on ${a.length} APIs`:""));render()}}
+  else if(row){pick(+row.dataset.f);render()}
+});
+$("theme").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+$("pauseall").onclick=e=>{S.paused=press(e.target);e.target.textContent=S.paused?"Resume scan":"Pause scan";log("Info",null,S.paused?"Scan paused":"Scan resumed");render()};
+$("a-pause").onclick=()=>{const p=sel();if(p.st==="paused"){p.st=p.sent?"running":"waiting";log("Info",p,"Resumed")}else if(p.st==="running"||p.st==="waiting"){p.st="paused";log("Info",p,"Paused")}else{S.finds=S.finds.filter(f=>f.a!==p.id);fill(p);select(p.id);log("Info",p,"Added to the queue again")}render()};
+$("a-stop").onclick=()=>{const p=sel();p.st="stopped";p.parts.forEach(a=>{a.stack.forEach(n=>n.st="wait");a.stack=[]});log("Info",p,"Stopped by you");render()};
+["ff-q","ff-sev","ff-type","ap-q","ap-f","nm-q"].forEach(i=>$(i).oninput=render);
+$("nm-t").onchange=e=>{S.nt=e.target.value;memo.delete("nm-t");render()};
+$("ff-fp").onclick=e=>{press(e.target);render()};
+$("ff-exp").onclick=()=>toast(`Exported ${plural(filtered().length,"finding")}`);
+$("l-q").oninput=$("l-scope").onchange=drawLog;
+$("l-tail").onclick=e=>{S.tail=press(e.target);if(S.tail)$("lines").scrollTop=$("lines").scrollHeight};
+$("lines").addEventListener("wheel",e=>{if(e.deltaY<0&&S.tail){S.tail=false;$("l-tail").setAttribute("aria-pressed","false")}},{passive:true});
+$("l-copy").onclick=()=>{const v=S.log.filter(visible);copy(v.map(l=>[l.t.toTimeString().slice(0,8),l.lv,l.src,l.msg].join("\t")).join("\n"),`Copied ${v.length} lines`)};
+$("l-clear").onclick=()=>{S.log=[];drawLog()};
+let dockH="";
+$("l-max").onclick=e=>{const on=press(e.target),k=$("dock");if(on){dockH=k.style.height;k.style.height="calc(100dvh - 96px)"}else k.style.height=dockH;e.target.textContent=on?"Restore":"Maximise";if(S.tail)$("lines").scrollTop=$("lines").scrollHeight};
+$("d-toggle").onclick=e=>{const s=$("dock").classList.toggle("shut");e.target.textContent=s?"Show log":"Hide log";e.target.setAttribute("aria-expanded",!s);$("last").hidden=!s;if(!s)drawLog()};
+const setDock=h=>$("dock").style.height=Math.max(90,Math.min(innerHeight-200,h))+"px";
+$("grip").onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);e.target.onpointermove=m=>setDock(innerHeight-m.clientY)};
+$("grip").onpointerup=e=>e.target.onpointermove=null;
+$("grip").onkeydown=e=>{const h=$("dock").offsetHeight;if(e.key==="ArrowUp"){setDock(h+20);e.preventDefault()}if(e.key==="ArrowDown"){setDock(h-20);e.preventDefault()}};
+/* side panels: [handle, css variable, panel, side, smallest width] */
+const SPLIT=[["sp-l","--l","apis",1,200],["sp-r","--r","insp-a",-1,280],["sp-f","--f","insp-f",-1,300],["sp-k","--k","kinds",1,250]];
+function setPanel([id,v,pn,,min],w){
+  const box=$(id).parentElement,other=SPLIT.find(x=>x[0]!==id&&$(x[0]).parentElement===box&&$(x[0]).offsetParent);
+  const max=box.clientWidth-(other?$(other[2]).offsetWidth+7:0)-7-320;
+  box.style.setProperty(v,Math.round(Math.max(min,Math.min(max,w)))+"px");
+}
+SPLIT.forEach(d=>{
+  const h=$(d[0]),pn=$(d[2]);
+  h.onpointerdown=e=>{e.preventDefault();h.focus({preventScroll:true});h.setPointerCapture(e.pointerId);const x=e.clientX,w=pn.offsetWidth;h.classList.add("on");document.body.classList.add("drag");h.onpointermove=m=>setPanel(d,w+(m.clientX-x)*d[3])};
+  h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;h.classList.remove("on");document.body.classList.remove("drag")};
+  h.ondblclick=()=>h.parentElement.style.removeProperty(d[1]);
+  h.onkeydown=e=>{const k=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(k){e.preventDefault();setPanel(d,pn.offsetWidth+k*20*d[3])}};
+});
+addEventListener("resize",()=>SPLIT.forEach(d=>{const h=$(d[0]);if(h.offsetParent&&h.parentElement.style.getPropertyValue(d[1]))setPanel(d,$(d[2]).offsetWidth)}));
+$("grip").ondblclick=()=>$("dock").style.height="";
+const pop=on=>{$("pop").hidden=!on;$("speed").setAttribute("aria-expanded",on);if(on){drawSpeed();render()}};
+$("speed").onclick=()=>pop($("pop").hidden);
+document.addEventListener("pointerdown",e=>{if(!$("pop").hidden&&!e.target.closest(".speed"))pop(false)});
+$("pop").parentElement.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("pop").hidden){pop(false);$("speed").focus()}});
+$("pop").addEventListener("change",e=>{const k=e.target.dataset.v;if(!k)return;setVal(k,e.target.type==="checkbox"?e.target.checked:e.target.value);e.target.type!=="checkbox"&&(e.target.value=val[k]);if(S.view==="settings")drawSet();sentWin=[];render()});
+$("sp-pre").onclick=e=>{const v=e.target.dataset.pre;if(!v)return;const [a,b,c]=v.split(",");setVal("thread pool size",a);setVal("max requests per second",b);setVal("per-thread throttle",c);if(S.view==="settings")drawSet();sentWin=[];render()};
+$("s-q").oninput=drawSet;$("s-chg").onclick=e=>{press(e.target);drawSet()};
+$("s-reset").onclick=()=>{Object.assign(val,DEFV);KINDS.forEach(k=>over[k.id]={});drawSpeed();drawSet();toast("All settings are back to default")};
+["s-list","k-set"].forEach(b=>$(b).addEventListener("change",e=>{const key=e.target.dataset.s;if(!key)return;const id=e.target.id;setVal(key,e.target.type==="checkbox"?e.target.checked:e.target.value,e.target.dataset.sk);drawSet();render();const n=$(id);if(n)n.focus({preventScroll:true})}));
+$("k-q").oninput=drawKind;$("k-chg").onclick=e=>{press(e.target);drawKind()};
+$("k-list").addEventListener("change",e=>{const k=e.target.dataset.ktog;if(!k)return;memo.delete("k-list");setKind(k,e.target.checked);drawKind();render()});
+$("ov-all").onclick=e=>{S.ovAll=press(e.target);render()};
+$("ap-k").innerHTML=KINDS.map(k=>`<option value="k:${k.id}">${k.name}</option>`).join("");
+$("k-rerun").onclick=()=>{const n=S.apis.filter(p=>runKind(p,S.kind)).length;log("Info",null,`${kind(S.kind).name} queued on ${plural(n,"API")}`);toast(n?`${kind(S.kind).name} queued on ${plural(n,"API")}`:"No API fits this scan");render()};
+$("ff-ck").innerHTML=KINDS.filter(k=>k.g).map(k=>`<option value="${k.id}">${k.name}</option>`).join("");
+
+/* choose the scans of one API */
+function drawMenu(force){const p=api(S.menuFor);
+  paint("menu",`<p class="mt-h">Scans on ${esc(label(p))}</p>`+KG.map((g,i)=>`<h2>${g}</h2>${KINDS.filter(k=>k.g===i).map(k=>{const w=has(p,k.id)?"":whyNot(p,k.id),c=cellOf(p,k.id);return `<div class="mi ${w?"no":""}"><label><input type="checkbox" data-k="m${k.id}" data-mk="${k.id}" ${has(p,k.id)?"checked":""} ${w?"disabled":""}>${k.name}<small>${w||(c[1]==="off"||c[1]==="run"?(c[1]==="run"?"Running":""):c[0])}</small></label>${w?"":`<button class="btn" data-k="o${k.id}" data-only="${k.id}" aria-label="Only ${k.name}">Only</button>`}</div>`}).join("")}`).join(""),force)}
+function openMenu(id,x,y){S.menuFor=id;const m=$("menu");m.hidden=false;drawMenu(1);
+  m.style.left=Math.max(8,Math.min(x,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max(8,Math.min(y,innerHeight-m.offsetHeight-8))+"px";m.querySelector("input:not(:disabled)").focus({preventScroll:true})}
+$("menu").addEventListener("change",e=>{const k=e.target.dataset.mk;if(!k)return;flip(api(S.menuFor),k);drawMenu(1);render()});
+function shutMenu(){$("menu").hidden=true}
+$("a-run").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();openMenu(S.sel,r.left,r.bottom+4)};
+$("queue").addEventListener("contextmenu",e=>{const b=e.target.closest("[data-api]");if(!b)return;e.preventDefault();select(+b.dataset.api);render();openMenu(+b.dataset.api,e.clientX,e.clientY)});
+document.addEventListener("pointerdown",e=>{if(!$("menu").hidden&&!e.target.closest("#menu"))shutMenu()});
+$("menu").addEventListener("keydown",e=>{const b=[...$("menu").querySelectorAll("input:not(:disabled)")],i=b.indexOf(document.activeElement);if(e.key==="Escape"){shutMenu();$("a-run").focus()}if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();b[(i+(e.key==="ArrowDown"?1:-1)+b.length)%b.length].focus()}});
+
+/* add APIs */
+const box=k=>`<label class="ck"><input type="checkbox" name="t" value="${k.id}">${k.name}</label>`;
+$("d-types").insertAdjacentHTML("beforeend",KINDS.filter(k=>!k.g).map(box).join(""));$("d-checks").insertAdjacentHTML("beforeend",KINDS.filter(k=>k.g).map(box).join(""));
+const picked=n=>[...document.querySelectorAll(`#dform [name=${n}]:checked`)].map(x=>x.value);
+const fresh=()=>SITEMAP.filter(s=>!S.apis.some(p=>p.method===s[0]&&p.path===s[1]));
+function pasted(){const r=$("d-req").value.trim();if(!r)return null;const m=r.match(/^([A-Z]+)\s+(\S+)/),h=r.match(/^host:\s*(\S+)/im);
+  if(!m)return{err:"Start the pasted request with a method and a path, such as GET /v2/search HTTP/2."};
+  if(h&&h[1]!==TARGET)return{err:`The pasted request goes to ${h[1]}, but this project scans ${TARGET}.`};
+  const path=m[2].split("?")[0];if(S.apis.some(p=>p.method===m[1]&&p.path===path))return{err:`${m[1]} ${path} is already in the list.`};return{api:[m[1],path]}}
+function chosen(){const l=picked("api").map(v=>v.split(" ")),x=pasted();if(x&&x.api&&!l.some(a=>a.join()===x.api.join()))l.push(x.api);return l}
+function sizeOf(m,p,ts){let r=0,x={method:m,path:p};for(const t of ts){if(whyNot(x,t))continue;r+=kind(t).g?checkSize(x,t):Math.ceil(listsOf(t).reduce((s,l)=>s+LISTS.find(y=>y.id===l).n,0)/TYPES[t].bucket)}return r}
+function est(){const l=chosen(),ts=picked("t"),r=l.reduce((s,a)=>s+sizeOf(a[0],a[1],ts),0);
+  $("d-est").innerHTML=r?`About <b>${num(r)}</b> requests to scan <b>${plural(l.length,"API")}</b>, plus a few dozen for each find.${val["max requests per second"]?` At least ${dur(r/val["max requests per second"])} at ${val["max requests per second"]} requests per second.`:""}`:"Pick at least one API and one scan that fits it."}
+$("dform").addEventListener("input",()=>{$("d-err").textContent="";est()});
+$("d-all").onclick=()=>{const b=[...document.querySelectorAll("#dform [name=api]")],on=b.some(x=>!x.checked);b.forEach(x=>x.checked=on);est()};
+$("new").onclick=()=>{const f=fresh();document.querySelectorAll("#dform [name=t]").forEach(b=>b.checked=enabled.has(b.value));$("d-err").textContent="";$("d-req").value="";$("d-all").hidden=!f.length;$("d-apis").innerHTML=f.length?f.map(s=>`<label class="ck"><input type="checkbox" name="api" value="${s[0]} ${s[1]}" checked><span class="mt">${s[0]}</span><code>${s[1]}</code></label>`).join(""):`<p class="soft">Every API Burp has seen on this target is already in the list. Browse more of the app, or paste a request below.</p>`;est();$("dlg").showModal()};
+$("d-cancel").onclick=()=>$("dlg").close();
+$("dform").onsubmit=e=>{
+  e.preventDefault();const x=pasted(),l=chosen(),ts=picked("t"),none=l.find(a=>!sizeOf(a[0],a[1],ts));
+  const bad=x&&x.err?x.err:!l.length?"Pick at least one API.":!ts.length?"Pick at least one scan.":none?`None of these scans fit ${none.join(" ")}. Pick another scan too.`:"";
+  $("d-err").textContent=bad;if(bad)return;
+  const n=l.map(([m,p])=>mkApi(m,p,hiddenFor(m,p),ts));select(n[0].id);$("dlg").close();go("apis");log("Info",null,`${plural(n.length,"API")} added to the scan`);toast(`${plural(n.length,"API")} added to the scan`);
+};
+
+/* ---------- start ---------- */
+let boot=true;
+theme(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");
+const OWN={"GET /health":["query"],"POST /v2/auth/login":["header","body"],"POST /v2/auth/refresh":["header"],"GET /v2/cart":["cookie"],"DELETE /v2/orders/{id}":["header"],"GET /v2/search":["header"],"GET /v2/stats":["header","fatget"],"PUT /v2/users/me":["body"]};
+KNOWN.forEach(k=>mkApi(k[0],k[1],k[2],OWN[k[0]+" "+k[1]]||enabled));
+{S.apis.slice(0,6).forEach(p=>{begin(p);while(p.st==="running")step(p)});
+ S.apis.slice(6,14).forEach((p,i)=>{begin(p);for(let k=0;k<250-i*28;k++)step(p)});
+ const n=S.log.length,t0=Date.now();S.log.forEach((l,i)=>l.t=new Date(t0-(n-i)*900))}
+boot=false;select(S.apis.find(p=>label(p)==="GET /v2/orders").id);
+drawSpeed();drawLvls();drawLog();txt("last",S.log[S.log.length-1].msg);render();
+setInterval(tick,130);
+</script>
+</body>
+</html>

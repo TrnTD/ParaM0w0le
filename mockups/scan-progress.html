@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ParaM0w0le mock: how far a scan is</title>
+<style>
+:root{--bg:#fff;--line:#dcd9e4;--ink:#25232d;--soft:#625e6d;--btn:#efeef3;--btnh:#e5e3ec;--off:#b3afc0;--band:#dbd9e5;--bandh:#d1cfdd;--onband:#4d4957;
+--rose:#b4235a;--rosef:#c62a64;--onrose:#fff;--wash:#fdeaf0;--tint:#fbd9e5;--hit:#e9b3c6;--split:#efeef2;
+--done:#157347;--run:#1d4fd7;--wait:#8fa8ee;--nap:#645f70;--stop:#645f70;--fail:#b81c1c;--idle:#a39eb3;
+--High:#b81c1c;--Medium:#e86a00;--Low:#157347;--Info:#1488cc;--letter:#fff;--red:#be201c;--code:Consolas,"Cascadia Mono",monospace;color-scheme:light}
+.dark{--bg:#211f27;--line:#474351;--ink:#edebf2;--soft:#aba6b8;--btn:#35323e;--btnh:#45424f;--off:#6d6878;--band:#474452;--bandh:#4f4c5b;--onband:#c4bfce;
+--rose:#fa93ad;--rosef:#fa93ad;--onrose:#211f27;--wash:#4a2c38;--tint:#5f3042;--hit:#7d4a5e;--split:#3a3843;
+--done:#5fd49a;--run:#85a9ff;--wait:#647dc6;--nap:#cfcad9;--stop:#cfcad9;--fail:#ff8577;--idle:#7d798c;
+--High:#ff8577;--Medium:#ff9d4d;--Low:#5fd49a;--Info:#62c1f5;--letter:#211f27;--red:#ff8f78;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font:13px/18px "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:2px solid #4b7be0;outline-offset:-2px}.soft{color:var(--soft)}svg{display:block}
+.demo{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:7px 14px;background:#25232d;color:#c9c5d4}
+.demo span{display:flex;gap:3px;align-items:center}.demo button{padding:3px 10px;border-radius:5px}.demo button.on{background:#edebf2;color:#25232d;font-weight:600}
+.wide{overflow-x:auto}.table{min-width:1240px}
+.r{display:grid;grid-template-columns:26px 44px 58px minmax(230px,1fr) var(--scans) 300px 74px 54px 58px 112px;align-items:center;column-gap:8px;padding:9px 12px 9px 9px;border-left:3px solid transparent;border-bottom:1px solid var(--line);cursor:pointer}
+.r>*{min-width:0}.num{text-align:right}.head{color:var(--soft);cursor:default;padding-block:7px}
+.r.api:hover{background:var(--split)}.r.pick,.r.pick:hover{background:var(--wash);border-left-color:var(--rose);border-radius:4px}
+.r.group{padding-block:13px;border-bottom:0;cursor:default}.r.group b{font-size:16px}
+.box{width:14px;height:14px;border:1px solid var(--off);border-radius:3px}
+.path{overflow-wrap:anywhere}.path b{font-weight:600}
+.scan{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:8px}.dot{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.pc{font-weight:600}.run{color:var(--run)}.done{color:var(--done)}.fail{color:var(--fail)}.nap{color:var(--ink)}
+.bar{height:4px;border-radius:2px;background:var(--btnh);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:var(--run)}.bar.done i{background:var(--done)}.bar.nap i{background:var(--nap)}.bar.fail i{background:var(--fail)}
+.under{display:grid;grid-template-columns:110px auto;gap:9px;align-items:center;justify-content:start;margin-top:3px;color:var(--soft);white-space:nowrap}
+.find{display:grid;grid-template-columns:20px minmax(0,auto) 1fr;gap:7px;align-items:center}.find code{font:600 12px var(--code);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bug{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;color:var(--letter);font:700 10px/1 "Segoe UI",sans-serif}
+.count{display:flex;gap:5px;align-items:center}.counts{display:flex;gap:14px}
+.go{display:flex;gap:6px;justify-content:end}.go button{width:30px;height:26px;border-radius:5px;background:var(--btn);display:grid;place-items:center}.go button:hover:enabled{background:var(--btnh)}.go button:disabled{color:var(--off)}
+.r.pick .go button{background:var(--bg)}
+.low{border-top:1px solid var(--line);margin-top:26px;padding:12px 14px 20px}.low h2{font-size:13px;line-height:20px;overflow-wrap:anywhere}
+.each{margin-top:12px;max-width:920px}.each div.l{display:grid;grid-template-columns:150px 170px 190px 130px 1fr;gap:14px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+</style></head><body>
+<div class="demo"><span id="ways"><b>Style</b></span><span id="looks"><b>Theme</b></span><span id="play"></span></div>
+<div class="wide"><div class="table" id="table"></div></div><div class="low" id="low"></div>
+<script>
+const F=n=>Math.floor(n).toLocaleString("en-US"), T=6541
+const S=(name,state,at=0,total=T,o={})=>({name,state,at,total,...o})
+const apis=[
+ {g:1,m:"GET",p:"/api/data-checking/download/312",own:1,sent:1311,len:"1,424",s:[S("Query params","done",T)],f:[]},
+ {g:1,m:"PUT",p:"/api/data-checking/resubmit/328",sent:723,len:"1,036",s:[S("Query params","done",T)],f:[["Info","runcmd, p4ssw0rD","No answer"]]},
+ {g:1,m:"GET",p:"/api/data-checking",q:"?page=1&size=100&startDate=2026-12-01+00:00:00&endDate=2026-12-25+23:59:59&sort=asc",own:1,sent:692,len:"1,765",s:[S("Query params","run",5167)],f:[["Medium","Page","Changes the status code"]]},
+ {g:1,m:"GET",p:"/api/data-checking/export-data",q:"?page=1&size=10",sent:0,len:"1,220",s:[],f:[]},
+ {m:"POST",p:"/api/login",sent:1480,len:"318",s:[S("Query params","done",T),S("Headers","run",1204,3389),S("Cookies","next",0)],f:[["High","X-Forwarded-Host","Reflected and cached"]]},
+ {m:"GET",p:"/api/users/me",sent:803,len:"640",s:[S("Query params","run",T,T,{late:128})],f:[]},
+ {m:"GET",p:"/api/orders",q:"?status=open",sent:214,len:"9,870",s:[S("Query params","paused",2816)],f:[["Low","debug","Changes the response"]]},
+ {m:"GET",p:"/api/report/monthly",sent:96,len:"0",s:[S("Query params","failed",768,T,{why:"No answer from the server within 10 seconds"})],f:[]},
+ {m:"POST",p:"/api/upload",sent:402,len:"77",s:[S("Body params","stopped",3200)],f:[]},
+ {m:"GET",p:"/api/health",sent:0,len:"2",s:[S("Query params","ready")],f:[]}]
+let way=1,dark=false,pick=2,moving=true
+const pc=s=>Math.floor(s.at/s.total*100)
+const cur=a=>a.s.find(s=>["run","paused","failed","stopped"].includes(s.state))
+const tone=s=>({run:"run",paused:"nap",failed:"fail",stopped:"nap",done:"done"}[s.state]||"soft")
+const word=s=>({run:pc(s)+"%",paused:"paused at "+pc(s)+"%",failed:"failed",stopped:"stopped at "+pc(s)+"%",done:"done",next:"next",ready:"not started"}[s.state])
+const amount=s=>F(s.at)+" of "+F(s.total)
+const late=s=>s.late?", finding timeouts, "+F(s.late)+" left":""
+const partial=s=>["run","paused","failed","stopped"].includes(s.state)
+const dot=a=>{const c=cur(a);if(!a.s.length||a.s.every(s=>s.state=="ready"))return"box-shadow:inset 0 0 0 2px var(--soft)";return"background:var(--"+(!c?"done":{run:"run",paused:"nap",failed:"fail",stopped:"stop"}[c.state])+")"}
+function scans(a){
+ if(!a.s.length)return"<b class=pc>Not started</b><span class=soft>, no scans chosen</span>"
+ const c=cur(a),l=[...a.s].sort((x,y)=>(y==c)-(x==c))
+ const t=l.map(s=>s.name+" <span class='pc "+tone(s)+"'>"+word(s)+"</span>"+(s==c&&way==1&&!s.late?" <span class=soft>("+amount(s)+")</span>":"")+(s.late&&way!=2?"<span class=run>"+late(s)+"</span>":"")).join(", ")+(a.own?"<span class=soft>, 1 own setting</span>":"")
+ if(way!=2||!c)return t
+ return t+"<div class=under><div class='bar "+tone(c)+"'><i style='width:"+c.at/c.total*100+"%'></i></div><span>"+(c.late?"finding timeouts, "+F(c.late)+" left":amount(c)+" names")+"</span></div>"
+}
+const bug=l=>"<span class=bug style='background:var(--"+l+")'>"+l[0]+"</span>"
+const I={play:"M4 2.5v11l9-5.5z",pause:"M3.5 3h3v10h-3zM9.500 3h3v10h-3z",stop:"M3.500 3.500h9v9h-9z",again:""}
+const svg=k=>k=="again"?"<svg width=16 height=16 viewBox='0 0 16 16' fill=none stroke=currentColor stroke-width=1.7><path d='M13 8a5 5 0 1 1-1.500-3.500L13 6M13 2.500V6H9.500'/></svg>":"<svg width=16 height=16 viewBox='0 0 16 16' fill=currentColor><path d='"+I[k]+"'/></svg>"
+function go(a,i){const c=cur(a),k=c&&c.state=="run"?"pause":c&&c.state=="paused"||!c&&(!a.s.length||a.s[0].state=="ready")?"play":"again",n={pause:"Pause",play:c?"Resume":"Start",again:"Run again"}[k]
+ return"<span class=go><button data-go="+i+" title='"+n+"' aria-label='"+n+"'>"+svg(k)+"</button><button data-stop="+i+" title=Stop aria-label=Stop "+(c&&/run|paused/.test(c.state)?"":"disabled")+">"+svg("stop")+"</button></span>"}
+const row=(a,i)=>"<div class='r api"+(pick==i?" pick":"")+"' data-row="+i+"><span class=box></span><span class=soft>"+(a.g?i+1:"")+"</span><span class=soft>"+a.m+"</span><span class=path><b>"+a.p+"</b><span class=soft>"+(a.q||"").replace(/&/g,"&amp;")+"</span></span><span class=scan><i class=dot style='"+dot(a)+"'></i><span>"+scans(a)+"</span></span><span>"+a.f.map(f=>"<span class=find>"+bug(f[0])+"<code>"+f[1]+"</code><span class=soft>"+f[2]+"</span></span>").join("")+"</span><span class='num soft'>"+(a.sent?F(a.sent):"")+"</span><span class='num soft'>200</span><span class='num soft'>"+a.len+"</span>"+go(a,i)+"</div>"
+function low(){const a=apis[pick],c=cur(a);let t
+ if(!a.s.length)t="Tick the scans this API should run."
+ else if(!c)t=a.s[0].state=="ready"?"Press Start to run "+a.s[0].name+".":"Finished. "+F(a.s[0].total)+" names tried, "+F(a.sent)+" requests sent."
+ else{const w={run:"is running",paused:"is paused",failed:"failed",stopped:"was stopped"}[c.state];t=c.name+" "+w+": "+amount(c)+" names tried, "+F(a.sent)+" requests sent."+(c.late?" "+F(c.late)+" names got no answer and are being tried again.":"")+(c.why?" "+c.why+".":"")}
+ let h="<h2>"+a.m+" "+a.p+"</h2><p class=soft>"+t+"</p>"
+ if(way==3&&a.s.length)h+="<div class=each>"+a.s.map(s=>"<div class=l><span>"+s.name+"</span><span class='bar "+tone(s)+"'><i style='width:"+s.at/s.total*100+"%'></i></span><span>"+(/next|ready/.test(s.state)?"<span class=soft>"+F(s.total)+" names</span>":amount(s)+" names")+"</span><span class='pc "+tone(s)+"'>"+word(s)+"</span><span class=soft>"+(s.late?"finding timeouts, "+F(s.late)+" left":s.why||"")+"</span></div>").join("")+"</div>"
+ return h}
+function draw(){
+ document.body.className=dark?"dark":"";document.body.style.setProperty("--scans",way==1?"350px":"315px")
+ const g=apis.filter(a=>a.g),lv=["High","Medium","Low","Info"].map(l=>[l,g.flatMap(a=>a.f).filter(f=>f[0]==l).length]).filter(x=>x[1])
+ const line=k=>"<span class="+k+">"
+ document.getElementById("table").innerHTML="<div class='r head'><span class=box></span><span>Order</span><span>Method</span><span>Path</span><span>Scans</span><span>Found</span><span class=num>Requests</span><span class=num>Status</span><span class=num>Length</span><span class=num>Run</span></div>"
+ +"<div class='r group'><span class=box></span><span style='grid-column:span 3'><b>Data Checking</b> <span class=soft>&nbsp;4 APIs, one by one</span></span><span><b class='run' style='font-size:13px'>Running 3 of 4</b><span class=soft>, 1 without scans</span></span><span class=counts>"+lv.map(x=>"<span class=count>"+bug(x[0])+x[1]+"</span>").join("")+"</span><span class=num><b style='font-size:13px'>"+F(g.reduce((n,a)=>n+a.sent,0))+"</b></span></div>"
+ +apis.map((a,i)=>(i==4?"<div class='r group'><span class=box></span><span style='grid-column:span 3'><b style='font-size:13px'>Not in a group</b> <span class=soft>&nbsp;6 APIs</span></span></div>":"")+row(a,i)).join("")
+ document.getElementById("low").innerHTML=low()
+ const set=(id,l,on,f)=>{const e=document.getElementById(id);e.querySelectorAll("button").forEach(b=>b.remove());l.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.className=on==i?"on":"";b.setAttribute("aria-pressed",on==i);b.onclick=()=>{f(i);draw()};e.append(b)})}
+ set("ways",["1. Same line","2. Bar below","3. Only when clicked"],way-1,i=>way=i+1);set("looks",["Light","Dark"],+dark,i=>dark=!!i)
+ set("play",[moving?"Freeze the numbers":"Let the numbers run"],-1,()=>moving=!moving)
+}
+document.getElementById("table").onclick=e=>{const g=e.target.closest("[data-go]"),s=e.target.closest("[data-stop]"),r=e.target.closest("[data-row]")
+ if(g){const a=apis[g.dataset.go],c=cur(a);if(c&&c.state=="run")c.state="paused";else if(c&&c.state=="paused")c.state="run";else{if(!a.s.length)a.s=[S("Query params","run")];else{const x=c||a.s[0];x.state="run";x.at=0;x.late=0}}}
+ else if(s&&!s.disabled){cur(apis[s.dataset.stop]).state="stopped"}
+ else if(r)pick=+r.dataset.row
+ else return;draw()}
+draw()
+let held=false;addEventListener("pointerdown",()=>held=true);for(const e of["pointerup","pointercancel"])addEventListener(e,()=>setTimeout(()=>held=false))
+setInterval(()=>{if(!moving||held)return;for(const a of apis)for(const s of a.s)if(s.state=="run"){a.sent+=1
+ if(s.late){s.late=Math.max(0,s.late-8);if(!s.late)s.state="done"}else{s.at=Math.min(s.total,s.at+64);if(s.at==s.total){s.state="done";const n=a.s.find(x=>x.state=="next");if(n)n.state="run"}}}
+ if(!document.activeElement.closest("#table"))draw();else{const f=document.activeElement,k=f.dataset.go?"[data-go='"+f.dataset.go+"']":f.dataset.stop?"[data-stop='"+f.dataset.stop+"']":"";draw();if(k)document.querySelector(k)?.focus()}},1000)
+</script></body></html>

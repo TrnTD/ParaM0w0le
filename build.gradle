@@ -1,0 +1,62 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.trntd.param0w0le'
+version = '1.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Burp tu cung cap Montoya luc chay -> chi can luc bien dich, KHONG dong goi vao jar
+    compileOnly 'net.portswigger.burp.extensions:montoya-api:2025.8'
+
+    // test nap extension vao mot Burp gia
+    testImplementation 'net.portswigger.burp.extensions:montoya-api:2025.8'
+    testImplementation platform('org.junit:junit-bom:6.0.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Ep bytecode ve Java 21: muc cao nhat PortSwigger ho tro cho extension, du may dang dung JDK moi hon
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    archiveBaseName.set(project.name)
+    archiveVersion.set('')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // dong goi cac thu vien runtime (neu sau nay them) vao mot jar duy nhat
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    } {
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    }
+}
+
+test {
+    useJUnitPlatform()
+    // chay cac lop test song song cho nhanh
+    maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
+}
+
+// In ngay loi test ra man hinh, khoi phai mo bao cao html
+tasks.withType(Test).configureEach {
+    testLogging {
+        events 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+// Chup moi man hinh ra build/snapshots de xem giao dien khi khong mo Burp
+tasks.register('snapshots', JavaExec) {
+    // them -Pflatlaf=duong/dan/flatlaf.jar (co san trong thu muc cai Burp, .install4j) de giong Burp that
+    classpath = sourceSets.test.runtimeClasspath + files(findProperty('flatlaf') ?: [])
+    // -Pshots=logger.LogSnapshots de chup rieng cac trang thai cua mot man hinh
+    mainClass = 'com.trntd.param0w0le.ui.' + (findProperty('shots') ?: 'Snapshots')
+    args layout.buildDirectory.dir('snapshots').get().asFile.path
+}

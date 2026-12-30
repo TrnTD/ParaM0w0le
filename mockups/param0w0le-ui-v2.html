@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ParaM0w0le mock: Scans, Settings, log</title><style>:root{color-scheme:light;--ui:"Segoe UI",system-ui,sans-serif;--code:Consolas,"Cascadia Mono",monospace;
+--bg:#fff;--panel:#fff;--line:#dcd9e4;--ink:#25232d;--soft:#625e6d;--btn:#efeef3;--btnh:#e5e3ec;--split:#f1f0f4;--off:#b3afc0;
+--rose:#b4235a;--rosef:#c62a64;--onrose:#fff;--wash:#fdeaf0;--tint:#fce3ec;--green:#0b7644;--greenf:#0c8049;--greent:#dbf6e5;--blue:#1f56dc;--bluet:#e0ebfe;--amber:#a04a00;--ambert:#fff1dc;--red:#be201c;--redt:#fde2e0;--violet:#6d2fe0;--violett:#ece5fe;--focus:#2f62c9}
+[data-theme=dark]{color-scheme:dark;--bg:#211f27;--panel:#2a2831;--line:#474351;--ink:#edebf2;--soft:#aba6b8;--btn:#3a3843;--btnh:#45424f;--split:#35323e;--off:#64606f;
+--rose:#fa93ad;--rosef:#fa93ad;--onrose:#211f27;--wash:#4a2c38;--tint:#4e2b3a;--green:#5fd69a;--greenf:#5fd69a;--greent:#24443a;--blue:#86b0ff;--bluet:#2c3859;--amber:#f5b942;--ambert:#4e3b24;--red:#ff8f78;--redt:#512c2b;--violet:#bba2ff;--violett:#3a3059;--focus:#8db4ff}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 var(--ui);overflow:hidden;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}h1,h2,h3,p{margin:0;font-size:inherit}
+button{border:0;background:none;cursor:pointer;padding:0;text-align:left}button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}[hidden]{display:none!important}
+.soft{color:var(--soft)}.bold{font-weight:600}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.b{background:var(--btn);border-radius:5px;padding:5px 12px;white-space:nowrap}.b:hover:not(:disabled){background:var(--btnh)}
+.b.on,.b.on:hover:not(:disabled){background:var(--tint);color:var(--rose);font-weight:600}.b.go{background:var(--rosef);color:var(--onrose);font-weight:600}.b.red{color:var(--red)}.b.green{color:var(--green)}
+.b.sm{padding:3px 9px}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 9px;min-width:0}input:focus{outline:0;border-color:var(--focus)}
+input.used{border-color:var(--rose);background:var(--wash)}
+/* mock-only strip */
+.mock{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;padding:5px 14px;background:#25232d;color:#edebf2;font-size:12px}
+.mock button{color:#c9c5d4;padding:2px 9px;border-radius:4px}.mock button.on{background:#edebf2;color:#25232d;font-weight:600}
+/* top bar */
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700}.logo img{height:32px;display:block}
+.tabs{display:flex;gap:2px;flex-wrap:wrap}.tabs button{padding:5px 12px;border-radius:5px;color:var(--soft)}.tabs button:hover{background:var(--btn)}.tabs button.on{background:var(--tint);color:var(--rose);font-weight:600}
+.top .row{margin-left:auto}
+main{min-height:0;overflow:hidden}
+/* switch */
+.sw{width:34px;height:19px;border-radius:19px;background:var(--off);position:relative;flex:none;display:block}.sw::after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .12s}
+.sw.on{background:var(--greenf)}.sw.on::after{left:17px}.sw.part{background:color-mix(in srgb,var(--greenf) 55%,var(--bg))}.sw.part::after{left:9px}
+/* scans */
+.scans{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:9px 14px}
+.seg{display:inline-flex;background:var(--btn);border-radius:6px;padding:2px}.seg button{padding:3px 12px;border-radius:4px;color:var(--soft)}.seg button.on{background:var(--panel);color:var(--rose);font-weight:600}
+.pair{display:grid;grid-template-columns:minmax(0,var(--sl,56fr)) 6px minmax(0,44fr);min-height:0;border-top:1px solid var(--line)}
+.split{background:var(--split);cursor:col-resize;position:relative;touch-action:none}.split::after{content:"";position:absolute;inset:0;margin:auto;width:2px;height:14px;border-left:2px dotted var(--soft)}
+.col{overflow:auto;min-width:0;min-height:0;container-type:inline-size}
+.kh{display:flex;justify-content:space-between;align-items:center;padding:11px 14px 4px;font-weight:600}
+.kh .b{font-weight:400}
+.k{display:grid;grid-template-columns:34px 176px minmax(0,1fr) 84px 148px 76px;gap:0 14px;align-items:center;padding:0 14px;height:34px;border-left:3px solid transparent;cursor:pointer}
+.k:hover{background:color-mix(in srgb,var(--btn) 45%,transparent)}.k.sel{background:var(--wash);border-color:var(--rose)}.k .r{text-align:right}.k.nofit{color:var(--soft)}
+.k.head{height:26px;cursor:default;color:var(--soft);position:sticky;top:0;background:var(--bg);z-index:1;border-bottom:1px solid var(--line)}
+@container (max-width:860px){.k{grid-template-columns:34px minmax(0,1fr) 84px 148px 76px}.k .d{display:none}}
+@container (max-width:560px){.k{grid-template-columns:34px minmax(0,1fr) 140px}.k .a,.k .r{display:none}}
+.found{color:var(--rose);font-weight:600}.live{color:var(--blue);font-weight:600}.hold{color:var(--amber)}.bad{color:var(--red)}.done{color:var(--green)}
+.det{padding:12px 16px 30px}.det h1{font-size:17px}#dt>p{margin-top:4px;max-width:84ch}#dt>.row{margin-top:10px}
+.sec{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:18px 0 6px;font-weight:600}.sec .soft{font-weight:400}.sec .b{font-weight:400}.sec input{font-weight:400}
+.apis{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 18px}
+.ap .w{color:var(--soft)}
+.ap{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;height:31px;border-bottom:1px solid var(--line)}
+/* api matrix */
+.grid{overflow:auto;min-height:0;border-top:1px solid var(--line)}
+.grid table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;min-width:1290px}
+.grid th{font-weight:400;color:var(--soft);text-align:left;padding:4px 6px;vertical-align:bottom;line-height:1.2;background:var(--bg)}.grid thead{position:sticky;top:0;z-index:2}
+.grid tr.g th{color:var(--ink);font-weight:600;padding:8px 6px 0}.grid tr.g+tr th{border-bottom:1px solid var(--line);height:42px}.grid th button{color:inherit;line-height:1.2}.grid th button:hover{color:var(--rose)}
+.grid .n{width:250px;padding-left:14px;position:sticky;left:0;background:var(--bg);z-index:1}.grid th.n{z-index:2}.grid .edge{border-left:1px solid var(--line)}
+.grid td{padding:2px 3px;height:32px}.grid td.n{border-bottom:1px solid var(--line)}
+.c{display:block;width:100%;padding:4px 8px;border-radius:5px;color:var(--soft)}.c.w{background:var(--btn)}.c.done{background:var(--btn);color:var(--green)}.c.found{background:var(--tint);color:var(--rose)}.c.live{background:var(--bluet);color:var(--blue)}.c.hold{background:var(--ambert);color:var(--amber)}button.c:hover{outline:1px solid var(--soft);outline-offset:-1px}
+/* settings */
+.sets{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.saved{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--soft)}.saved button.link{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.page{overflow:auto;padding:0 14px 12px;border-top:1px solid var(--line);container-type:inline-size}
+.cols{column-width:340px;column-gap:32px}
+.grp{break-inside:avoid;padding:10px 0 8px}.grp.long{break-inside:auto}.grp h3 .soft{font-weight:400;font-size:12px}.grp h3{font-size:14px;padding-bottom:3px;break-after:avoid}
+.s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.s small{font-size:12px;color:var(--soft);line-height:1.3;display:block}.s input{width:92px}.s input.wide{width:150px}.s.dim{opacity:.5}
+.s .chg{color:var(--rose);margin-left:8px;font-size:12px}.s .chg:hover{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0 8px}.chips .b{color:var(--soft)}.chips .b.on{color:var(--rose)}
+.page .cols{column-width:325px}.none{padding:18px 0;color:var(--soft)}
+/* log */
+.log{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;background:var(--panel);container-type:inline-size;container-name:log}
+.grip{height:6px;background:var(--split);cursor:row-resize;touch-action:none;position:relative}.grip::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:2px;border-top:2px dotted var(--soft)}
+.log.shut{grid-template-rows:auto}.log.shut .grip,.log.shut .lb{display:none}.log.shut{border-top:1px solid var(--line)}
+.lh{display:flex;align-items:center;gap:6px;padding:4px 14px 4px 8px;min-height:32px}
+.shut .lh{padding:0 14px 0 8px;min-height:28px;cursor:pointer}.shut .lh:hover{background:var(--btn)}
+.tog{display:flex;align-items:center;gap:7px;font-weight:600;padding:4px 8px;border-radius:5px;flex:none}.tog:hover{background:var(--btn)}
+.tog i{width:7px;height:7px;border:solid var(--soft);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}.shut .tog i{transform:translateY(1px) rotate(225deg)}
+.lv{padding:3px 9px;border-radius:5px;background:var(--btn);color:var(--soft);white-space:nowrap}.lv.on{font-weight:600}.lv.f.on{background:var(--greent);color:var(--green)}.lv.i.on{background:var(--bluet);color:var(--blue)}.lv.w.on{background:var(--ambert);color:var(--amber)}.lv.e.on{background:var(--redt);color:var(--red)}.lv.d.on{background:var(--violett);color:var(--violet)}
+.lh input{width:170px;padding:2px 9px}.lb{display:grid;grid-template-columns:minmax(0,var(--ll,60fr)) 6px minmax(0,40fr);min-height:0;border-top:1px solid var(--line)}
+.lines{overflow:auto;min-height:0;position:relative}
+.l{display:grid;grid-template-columns:64px minmax(120px,1.1fr) minmax(110px,1fr) minmax(0,2.4fr) 84px 72px;gap:0 14px;padding:0 14px;height:25px;align-items:center;border-left:3px solid transparent;cursor:pointer;width:100%}
+.l>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.l .r{text-align:right}.l:hover{background:color-mix(in srgb,var(--btn) 45%,transparent)}.l.sel{background:var(--wash);border-color:var(--rose)}
+.l.head{color:var(--soft);cursor:default;position:sticky;top:0;background:var(--panel);z-index:1;height:24px}.l.head:hover{background:var(--panel)}
+.steps{overflow:auto;padding:8px 16px 12px;min-height:0}.steps .tt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding-bottom:6px}
+.st{display:grid;grid-template-columns:62px 58px minmax(0,1fr);gap:10px;padding:2px 0}.st a{color:var(--green);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.inl{display:none;padding:4px 14px 8px 26px;border-bottom:1px solid var(--line)}
+@container log (max-width:1100px){.lb{grid-template-columns:minmax(0,1fr)}.lb>.split,.lb>.steps{display:none}.inl{display:block}.l{grid-template-columns:62px minmax(100px,1fr) minmax(0,1.6fr) 74px 62px;gap:0 10px}.l .sc{display:none}}
+.fresh{position:absolute;right:26px;bottom:12px;background:var(--rosef);color:var(--onrose);font-weight:600;padding:4px 12px;border-radius:14px;z-index:3}
+.menu{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:7px;box-shadow:0 8px 26px rgb(20 17 26/.25);padding:5px;z-index:9;min-width:170px;max-height:60vh;overflow:auto}.menu button{display:block;width:100%;padding:5px 11px;border-radius:4px}.menu button:hover{background:var(--btn)}.menu .red{color:var(--red)}
+.toast{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:7px;z-index:10}
+.other{display:grid;place-items:center;height:100%;color:var(--soft);padding:20px;text-align:center}
+@media (max-width:900px){.pair{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.pair>.split{display:none}.pair>.col+.split+.col{border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"><div class="mock" id="mock"></div>
+<header class="top"><div class="logo"><img data-for="light" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAhCAIAAAAUH2/TAAAFn0lEQVR4nM2Ye0xbZRTAv/toe+/tu7el0BYYZQ9g2cgYLGxLZnQjDGNmfCyZ/mGIyaLRxJi4GKPRGI37z380mzMaM9wfbk5ZRsIgZptTE/ZmWQsMGG2h0HalD/ritr3ch7krQtcXLcPp+et+j3PO757v+8757oV4ngf/P0EfR5nn+eiDyfjcLJNMJCIBAACmIFEJhqvL5OXrIAh6olgsnXTd/dM7ciM0Pc4k47ntSnBV5UZ9ww5j4x5ELCnVBVTSIrJ04v7vv0zfusgkqCJVUIyobN634emXETH2r2D5xu8M93wXD/tB6YIrtZsPHNZt3LbGWFNX++71nXyc8wFBUH1HZ/XOjjXDsv3RPX7xNFgL2bjvUO1TL644DV5xhnfkxvilM2vCBAAYv3TGO3LjcbESkYCl+xj4J6Kh+UTvzYnrYzNFribP89fHZnpvToTmE0tdlu5jqWyyeqzR/lNLKYDj+G96b1vc829/fe7mVKQYrMt3J8/+da/98Ad+bRPHLb4Jk4yP9p9aPVbYZfNYB5aa/igViFBBv+/T998dHJlYNsFBZFBqdKmMLhUZlMLcchYddwlR6Tpx7Hz3r/7ock7xWAfCLtsqsaau9ac31VKckIh4nr/yW3+FWrbYScmbwZ6G5pfKY2V6r7x6UrN1xKSm5KlRg0Z4uDdkCfu9ailewHixWEwy7hlaDhUAQITCnW2NdSaytc7Uvr1WV1Xb0nbIbNdijXV4eytaWbZokQZmu7al7ZCuqrZ9e21rnanORHa2NYrQR3x5hgbyVYhCxSdgH+KYhYxOc7navF+NiiVb9z6vr9m0YJ8N0kys60Ks60L6NJ5mlIiy+blXKx1jMtl5hk5m2+eYhYB9SF/fUlq0/BOW3AMQ1NRxUF+zSXinKhJRE9lTEDWBVpEAAH3NpqaOgyBPzc7rogBWbNaZs19XaSaNNYuEKKI+sl9kXly+lIjMZeoj+yEUSTVJY42u0lySi0KLOO935+yXkY9AIHqF5sNnGVeIfRAWmuVK1KjKVvE5bcW7KIRFU7Gc/bHAbA4rRlU2TWGVAi7yLiLPsjzH5hzyTdsDLgcoWgIuh2/antsLx/IsWwIWBMMQsrg5sozxg31nvY6xYpi8jrHBvrNLtSvTC4JAMFzKIkKQGJcnY6FUS0nolVKdBCWSDBWe94Up72Dfz7qq2nWNraRhHYRkmuZZLuCenLx7LbWlstVT08S4PN8hzbu3pDpjMhYSodjWqmcUhC59KEL5LM7LPqfN57ShYolSV4HLVZhcKZT2aDgeDYV9nlSuKqC+wCSkOmM+73mxVKb1QcdwvXF3hlEAgILQ1Rt3W6YuCcWATgZck/mMFFZXmdaXnLf0DTtYjpPjWuEKPxdj52LpD9nOckpqWra6HNeyHKdv2FFatBzWWwM9P41aHBrc2rShhXH6HuZu2dLDsMM6bHPJCExOYBgmlogQBIY5nqdphuE4mmaiVCJGJVWYddv65mz1IYf1usUR7jqx68ArNVuaV740x2ORc199NjwgLJBgAkb2be/YwhlgGJbUmZKjMxzHWWH3xdt9bJ4Mki7FqG/etfeFdz7BZYq8WHNe9w8fvRF8MJNhHRPjFaRBQSgiVMQTcCfovJU/p6yorik3vf7Ft2q9IQcWFQ2feO+1gFuoUwQulsuwaCxBxekC/lQKQq8VDqDXHw5Fiv1yTIlYjOpIIUK+QISmGdJQ9eaXPxIPj/MjW77n+NEUEwCg2kTqtcpqk3ALKFUQGDZVaEwVGrjgxz4uFmmUhEZJ4GKRUAzczp7jRzOjdf/O1ZMfv7VsGkUwMZqgGZZZeQNlCAxBhnK1cNHzhliOKzQTFriX7vgAgM7Pj2/YtnM5WldOf5+uwDLsPJVcBRMAgOP5GU9wxhMszJQCSmdKxyjtHwR4UrLy5+t/In8DySy6MikztQQAAAAASUVORK5CYII="><img data-for="dark" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAhCAIAAAAUH2/TAAAFhElEQVR4nM1YS28TVxQ+8/TM2M54PH4ktkmIIUoCyoMQEBKUBaVKaEtZtEi0q2666qaVUFV11X/QRVW1W7alLaItBFUUVaWLhIi05EEISmwn4ITEsePnxB7PzK0Gh8SxPY6dUNRvNXPveXz33HPPnTPYoY4j8P8DuRdlDMM8PG03kyaSsHEEAMQlNaeosYyymJARQq+UFk3gR/dbuzzmFpExkXhFmZyizUezE4uZ+6GUrGr1usDq2kQTiZ/tFE74eZaqzKYc63ltOJC4Pb2WU7T/hFZHI/den8vG7SbAcUn5YWzl0TPpJdN67aDtnR4RwzDYLRBCPz+I3p2N1yJc09LPdgqDh0XYGzAMu9DrMFHY7em1HYV3TpEuj3lgz5w2MXBY7PKYYY+0eI68dNy9uXPxTPbG6OzIzNMaDz9CaGTm6Y3R2XgmWxjBAC4dd/M7JegOtM53OzZLgKahb2/cH1/MfPz1tdH5ZC207jwIXb07PfDR56uOPk3bWImJxM93O3ZPyyeYen2WzdfVlBRNSrHVyJeffTL2cHbLhIaJMbM3bPOGbWLMjGtbx+JxOAoAV7775vpPP66mto5hr8/iE0y7pHXqoK34VTCznIlCCP3x260mYYOuIFn74fSh/ncb0y73srUlZO9+6BMka2HWY9cfpifHE6vLgpmtYrwEhntsIvGeolABAEXiH77Rc+efoM3CDhw94Gw+sL/9mPbVCPN+B3OqR54M5B/N6wuVwR9w4J++FZoZHZCVvKrF0+tnelup7fdBj89y7e+IUY01pNXm4iiitEr5GwX/oEDSpu7XL7hb2/OBlZispK/cTF+5WSyGZIUn+P63P9gXnLFYrityrtw+RWBtLm5yMV3fJra5t8V8CxjWd+6iu7VdX1OzSAhcuQghcGSzXlPcre195y6CQRE2dFGFVhNPVxx37vOL3tYNhiQhXB6k/K5iAcrvEi4PYqT+QQEAorfVuc9fl4tqm+iyUhXHLeI2EoS7wf7Fm0o4rj5L6K+NPOktzWWL6IoszNXuohotjq48lY6uVLDitZWzqa5SxYXhJhIYhhtcypEngWg4CDUjGg5GngQq+8Z0R3XQ0hBSja4XhMaGri4HZ2rhtBycGRu6CgamVIQ0g6nKYUQAUk6zMhtpy3Nu3uw0kVxOkRKZSEJaHhv6Xq9bPSdEz36MKF0bUrXoYij0YLiQUuXqBTEp9+I+qpEWAKykZCvDUiTT3XymgXMWTyWlyPjCncjCXGRhjqRNvLOJtdoYKw8A2VRiPRVPRJYKtaqKel7JrqRkqJfWQix7wMl2ek+WGAWABs7Z6T05Pv87AChyLhoOGRmprr4Q2/isqKNuTYTTqqZZWf2qV9fS6lq6+KHcWUUUxMrVraxD1bSJcLq+aDlYaKRzw+MBOzvR13ZMWYg8r92WzYep4MTUXNjCMVaOYRjaRBEEjmsIybKiaJosKykpm5ZyNmbiyMH+cvXJ4MTweKCRBomF1fUaaFE49LmgyaznIkJw696viqp2UR4cfx5XE6Vp2r1Hw7fvD6maupbcoWUYGvklrygV1RFCHjN4zLCUwcZWIK8ZtxgcCac8wFGl54Oh2SbR08A1JKXkUnQxK1daoDF2VJfy2F+LICmVaNEEnPYiy/P7gGNpq4VJpbPSuuFhAQBbA+d26AdweTUR3ylyJaBp0ik26PU5mpRlJZ2HP8OYrJalfI8DCpwAoMUnuh18i283nQWB474mu6/Jjlft3liasvOcnedYWvdqoXQCpbnl5MBr2dq7x8EVhiazclFYKyGelMqDtNl96E2lcSeSSK9PPQ4XWoTCiNeCQiksIhXR6hC26aiKmlFeBLROaAg9XYrVJFlW5DsE2Ebrrs579x0zvGzU+ofjFeNfnO1jVI9kq3QAAAAASUVORK5CYII=" hidden>ParaM0w0le</div>
+<nav class="tabs"><button data-view="apis">APIs</button><button data-view="scans">Scans</button><button data-view="findings">Findings</button><button data-view="logger">Logger</button><button data-view="settings">Settings</button></nav>
+<div class="row"><button class="b" id="speed"></button><button class="b" id="pause"></button><button class="b go" id="add">Add APIs</button></div></header>
+<main></main>
+<section class="log" aria-label="Log"><div class="grip" data-drag="log"></div><div class="lh"></div><div class="lb"><div style="position:relative;display:grid;min-height:0"><div class="lines"></div><button class="fresh" hidden></button></div><div class="split" data-drag="steps"></div><div class="steps"></div></div></section></div>
+<script>const GROUPS={guess:'Guess hidden inputs',cache:'Check for cache poisoning',server:'Check server behaviour'};
+const POISON='If this works, other users can be served a broken page until the cache expires. Keep cache busters on and prefer a test environment.';
+// id, group, label, short text, what it needs, warning
+const KINDS=[['query','guess','Query params','URL params the API accepts but never mentions'],['header','guess','Headers','Request headers that change the response, such as X-Forwarded-Host'],['cookie','guess','Cookies','Cookies the API reads but never sets'],['body','guess','Body params','Form fields, JSON keys and XML elements the API accepts','body'],
+['unkeyed','cache','Unkeyed param','Whether the cache ignores a param','param',POISON],['fatget','cache','Fat GET','Whether a param in the body of a GET request ends up in the cache','param',POISON],['normparam','cache','Normalised param','Whether an encoded value and its decoded form are the same page','param',POISON],['normpath','cache','Normalised path','Whether the cache treats %3f in the path as a question mark','',POISON],['rails','cache','Rails param cloaking','Whether a second copy of a param can hide behind utm_content','param',POISON],['port','cache','Unkeyed port','Whether the cache ignores the port in the Host header','',POISON],
+['ssrf','server','Detect scoped SSRF','Whether a made-up subdomain in the Host header reroutes the request'],['ssrfx','server','Exploit scoped SSRF','Internal hosts the server will reach by subdomain name','','Reaches hosts other than the one you picked. Make sure the whole domain is in scope.'],['inject','server','Server-side injection','Pairs of values that differ only in escaping','param','Can send about 1,000 requests for one param when its response times look promising.'],['transform','server','Input transformation','Whether the server decodes unusual encodings of a value','param'],['mutate','server','Header smuggling mutations','Odd ways to write a header that slip past the front end']].map(([id,g,label,text,need,warn])=>({id,g,label,text,need:need||'',warn:warn||''}));
+const G=['query','header','cookie','body'],T=true,F=false;
+// title, page, scans that use it, settings [label, value, help, only for]
+const SETS=[
+['Speed',0,[],[['Threads',8,'Each thread scans one API at a time'],['Max requests per second',50,'All threads together. 0 means no limit'],['Delay between requests (ms)',0,'For each thread'],['Slow down on 429 or 503',T,'Halves the speed when the server is overloaded']]],
+['Which requests to scan',0,[],[['Request contains','','Leave empty for all'],['Response contains','','Leave empty for all'],['Response type contains','','Such as json'],['HTTPS only',F,'Skips plain HTTP requests'],['Stop at the first find on a host',F,'Skips the rest of that host'],['Repeat forever',F,'Starts over when every scan has finished'],['Scan in-scope traffic as it arrives',F,'Every in-scope request through the proxy']]],
+['Skip similar requests',0,[],[['Skip requests that look the same',T,'Two requests are the same when everything picked below matches']],[['Path',T],['Method',T],['Status code',T],['Content type',T],['Server header',T],['Param name',T],['Response header names',F]]],
+['Wordlists',1,G,[['Core wordlist',T,'The curated Param Miner list'],['General wordlist',F,'PHP functions and common words. Much larger'],['Assetnote wordlist',F,'29,993 params collected by Assetnote'],['Your own wordlist',F,'Uses the file below'],['Path to your wordlist','','One word per line'],['Words from the request',T,'Names already in the request'],['Words from response headers',T,'Words found in the headers'],['Words from the response body',T,'Words found in the page'],['Learn from browsing',F,'From every response through the proxy'],['Learn while scanning',F,'From responses that change during the scan'],['Keep going with brute force',F,'Until you stop the scan'],['Skip well-known headers',T,'Such as Host and User-Agent',['header']],['Report each name once',F,'Skips names already reported on another API']]],
+['How names are sent',1,G,[['Fixed names per request',-1,'-1 works it out for each API'],['Most names per request',65536,'Upper limit when worked out automatically'],['Longest name',32,'Longer names are cut'],['Marker value','zwrtxqva','Sent as the value, then searched for'],['Replace the marker value','','Sends exactly this instead'],['Send values that cause errors',F,'Characters that tend to break parsers'],['Blind mode',F,'Never looks at the responses'],['Guess inside nested JSON',F,'Might not work',['body']],['Lowercase header names',T,'Fewer names to send',['header']],['Also send Capitalised-Names',F,'For servers that care about case',['header']],['Also try _ instead of -',F,'Gets past some front ends',['header']],['Also try smuggled headers',F,'Variants that slip past the front end',['header']]]],
+['Accuracy',1,[...G,'inject'],[['Normal responses to compare with',4,'Raise it for pages that always change',G],['Repeats to confirm a find',5,'More means fewer false positives',G],['Measurements to compare','time','Leave empty to scan faster',G],['Repeats to confirm a timing find',50,'Only for measurements such as time',G],['Timing strictness',2,'1 to 10. Higher misses less'],['Ignore less reliable finds',T,"Results that didn't repeat every time",G]]],
+['After something is found',1,G,[['Work out what the input expects',T,'The follow-up checks in finding details'],['Test for cache poisoning',T,'Whether a cached page keeps your value',['header','cookie']],["Include values that aren't reflected",F,'Finds more, with more false positives',['header','cookie']],['Only report cache poisoning',F,'Hides everything else'],["Run Burp's active scan",F,'Burp Suite Professional only'],['Put the name in the issue title',F,"For Burp's site map"],['Detect header rewriting',T,"Requests padded to the server's size limit",['header']]]],
+['Tunnels and caching',1,['header','cookie'],[['Failures before giving up',20,'Missing inner responses in a row',['header']],['Give up when the tunnel fails',T,'After the limit above',['header']],["Skip responses that can't be cached",F,'When you only care about cache poisoning']]],
+['Params to check',2,['unkeyed','fatget','normparam','rails','inject','transform'],[['Name of the extra param','utm_campaign','Used when Extra param is picked']],[['Query params',T],['Body params',T],['Cookies',F],['Path segments',F],['X-Forwarded-For',F],['Extra param',F],[':scheme',F],['Host inside :scheme',F],['Path inside :scheme',F]]],
+['Internal hosts',2,['ssrf','ssrfx'],[['Use overlong DNS names',T,"Compares a name DNS can't accept with one it can",['ssrf']],['Look for internal hosts right away',T,'As soon as routing is confirmed',['ssrf']],['Ignore 5xx answers',T,'Hosts that only return server errors'],['Built-in subdomain list',T,'Common names such as jenkins'],['Your subdomain list','','One name per line'],['List for each domain','','A path with $domain in it'],['Look up subdomains online',F,'Sends the domain name to ip.thc.org'],['Try the whole list',F,"Doesn't stop after about 100 names"],['Keep the request path',F,'Uses the path of the API instead of /']]],
+['Cache busters',2,KINDS.filter(k=>k.g!='server').map(k=>k.id),[['Unique query param',T,'Makes a page nobody else will be served'],['Unique Origin header',T,'When the cache ignores the query string'],['Unique Via header',T,'When the cache ignores the query string'],['Unique path',F,'Can break routing on some servers'],['Unique Accept and User-Agent',F,'Also changes Accept-Encoding'],['Your own header','','Another header to make unique']]],
+['Reporting',3,[],[['Report each host once',F,'Skips hosts that already have an issue'],['Mark hosts with no earlier issues',F,'Changes the issue title'],['Send finds to Organizer',F,"Burp's Organizer tab"]]],
+['Logger',3,[],[['Keep every request in Logger',T,'With its response'],['Requests to keep',10000,'The oldest are removed first'],['Disk space for Logger (MB)',1000,"In Burp's temporary files"]]],
+['Burp project',3,[],[['Save APIs and finds in the Burp project',T,'They come back when you open it again']]]
+];
+// which scans a group is for, shown next to its title
+const PAGES=['','guess scans','other checks',''];
+const ONE=[['GET','/',0,1]];
+const MANY=[['GET','/health',0],['POST','/v2/auth/login',1],['GET','/v2/cart',1],['GET','/v2/orders',1,1],['POST','/v2/orders',1],['DELETE','/v2/orders/5531',1],['GET','/v2/products',1],['GET','/v2/reviews',1],['GET','/v2/search',1],['GET','/v2/stats',1],['GET','/v2/users/me',1]];
+const HITS={'/:header':[['x-forwarded-host','Poisons the cache','high'],['x-forwarded-host','Shows up in the response','medium']],'/v2/orders:header':[['x-forwarded-host','Shows up in the response','medium']],'*:query':[['debug','Changes the response','low']],'/v2/orders:body':[['isAdmin','Changes the response','low']]};
+
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const K=Object.fromEntries(KINDS.map(k=>[k.id,k])),num=n=>n.toLocaleString('en-US'),pl=(n,w)=>num(n)+' '+w+(n==1?'':'s');
+const LV={f:'Found',i:'Info',w:'Warning',e:'Error',d:'Debug'};
+const S={view:'scans',mode:'scan',kind:'header',q:'',changed:false,file:false,paused:false,clock:23*3600+6*60+32,vals:{},own:{},apis:[],runs:[],
+ log:{open:true,h:190,max:false,sel:null,lv:{f:1,i:1,w:1,e:1,d:0},api:'',q:'',tail:true,seen:0}};
+const at=t=>[t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)%60).padStart(2,'0')).join(':');
+const took=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+'m '+String(Math.round(s%60)).padStart(2,'0')+'s';
+const name=a=>a.m+' '+a.p;
+
+/* ---- fake engine ---- */
+function run(o){const r={id:++run.n,lines:[],req:0,start:S.clock,end:0,...o};S.runs.push(r);return r}
+run.n=0;
+const say=(r,l,t,find)=>{r.lines.push({t:S.clock,l,x:t,find})};
+const event=(l,t)=>{const r=run({text:t});say(r,l,t);r.end=S.clock;return r};
+const why=(a,k)=>k.need=='body'&&a.m!='POST'?'Needs a request with a body':k.need=='param'&&!a.par?'Needs a param':'';
+const fit=k=>S.apis.filter(a=>!why(a,k)),withK=k=>S.apis.filter(a=>a.jobs[k.id]);
+const hits=(a,k)=>HITS[a.p+':'+k.id]||(k.id=='query'&&a.p!='/'&&a.p!='/health'?HITS['*:query']:[]);
+function add(a,k){if(!a.jobs[k.id]&&!why(a,k))a.jobs[k.id]={st:a.m=='DELETE'?'hold':'wait',pct:0,found:[]}}
+function begin(a,k){const j=a.jobs[k.id];Object.assign(j,{st:'run',pct:0,found:[],r:run({a,k})});say(j.r,'i','Started: '+(k.g=='guess'?'2,866 names, up to 8 per request':pl(6,'check')))}
+function step(a,k,d){const j=a.jobs[k.id],r=j.r,big=k.g=='guess'?1042:120;j.pct=Math.min(100,j.pct+d);r.req=Math.round(big*j.pct/100);
+ if(!j.dbg&&j.pct>20){j.dbg=1;say(r,'d','Something in 8 names changes the response, narrowing down')}
+ for(const h of hits(a,k).slice(j.found.length))if(j.pct>40+j.found.length*25){if(!j.found.length)say(r,'i','Found '+h[0]+', running follow-up checks');j.found.push(h);say(r,'f',h[0]+': '+h[1]+' ('+h[2]+')',h);}
+ if(j.pct>=100){j.st='done';r.end=S.clock;say(r,'i','Finished: '+pl(r.req,'request')+', '+j.found.length+' found')}}
+const queue=()=>S.apis.flatMap(a=>KINDS.filter(k=>a.jobs[k.id]).map(k=>[a,k,a.jobs[k.id]]));
+function tick(n=1){if(S.paused)return;S.clock+=n;const live=queue().filter(x=>x[2].st=='run');
+ for(const [a,k] of live)step(a,k,(k.g=='guess'?1.3:9)*n*(1+a.p.length%4/4));
+ let free=4-queue().filter(x=>x[2].st=='run').length;
+ for(const [a,k,j] of queue())if(free>0&&j.st=='wait'&&!S.apis.some(b=>b==a&&Object.values(a.jobs).some(o=>o.st=='run'))){begin(a,k);free--}
+ if(live.length&&!queue().some(x=>/run|wait/.test(x[2].st)))event('i','Every scan has finished: '+pl(queue().reduce((n,x)=>n+x[2].found.length,0),'find'))}
+function load(many){Object.assign(S,{apis:(many?MANY:ONE).map(([m,p,par],i)=>({id:i,m,p,par,jobs:{}})),runs:[],clock:23*3600+6*60+32,paused:false,many});
+ S.own={};S.log.sel=null;S.log.api='';S.log.tail=true;run.n=0;event('i','Ready. Right-click a request in Burp, or press Add APIs');S.clock+=870;event('i','Added '+pl(S.apis.length,'API'));S.clock+=3;
+ for(const id of many?['query','header','cookie','body','transform']:['header'])S.apis.forEach(a=>add(a,K[id]));
+ for(let i=0;i<(many?170:200);i++)tick(many?1:3)}
+
+/* ---- scans ---- */
+function cell(a,k){const j=a.jobs[k.id],no=why(a,k);if(!j)return no?['–','',no]:['Off','','Click to add this scan'];
+ if(j.st=='run')return[Math.floor(j.pct)+'%','live','Click to open this API'];if(j.st=='wait')return['Waiting','w','Click to take this scan off'];if(j.st=='hold')return['On hold','hold','DELETE can remove data, so it waits for you'];
+ return j.found.length?[j.found.length+' found','found','Click to open what was found']:['Done','done','Click to open this API']}
+function facts(k){const f=fit(k),w=withK(k),js=w.map(a=>a.jobs[k.id]),c=s=>js.filter(j=>j.st==s).length,found=js.reduce((n,j)=>n+j.found.length,0),out=[];
+ if(found)out.push(['found',found+' found']);const r=js.filter(j=>j.st=='run');
+ if(r.length)out.push(['live',r.length>1?r.length+' running':Math.floor(r[0].pct)+'%']);
+ if(c('wait'))out.push(['soft',c('wait')+' waiting']);if(!found&&!r.length&&!c('wait')&&c('done'))out.push(['done','Done']);if(c('hold')&&!found&&!r.length)out.push(['hold',c('hold')+' on hold']);
+ return{f,w,state:out.slice(0,2).map(([c,t])=>`<span class="${c}">${t}</span>`).join(', '),req:js.reduce((n,j)=>n+(j.r?j.r.req:0),0),ownN:Object.keys(S.own[k.id]||{}).length}}
+const sw=(f,w)=>`<span class="sw ${w&&w==f?'on':w?'part':''}"></span>`;
+function scanTable(){return`<div class="k head"><span></span><span>Scan</span><span class="d">What it looks for</span><span class="a">APIs</span><span>Result</span><span class="r">Requests</span></div>`+
+ Object.entries(GROUPS).map(([g,t])=>{const ks=KINDS.filter(k=>k.g==g),fits=ks.filter(k=>fit(k).length),full=fits.length&&fits.every(k=>withK(k).length==fit(k).length);
+ return`<div class="kh">${t}<button class="b sm" data-all="${g}" ${fits.length?'':'disabled'}>${full?'Turn all off':'Turn all on'}</button></div>`+ks.map(k=>{const x=facts(k),none=!x.f.length;
+ return`<div class="k ${k.id==S.kind?'sel':''} ${none?'nofit':''}" data-kind="${k.id}"><button data-sw="${k.id}" ${none?'disabled':''} role="switch" aria-checked="${x.w.length>0}" aria-label="${k.label}">${sw(x.f.length,x.w.length)}</button>
+ <span class="cut ${k.id==S.kind?'bold':''}">${k.label}</span><span class="d soft cut" title="${esc(k.text)}">${esc(k.text)}</span>
+ <span class="a soft">${none?'':!x.w.length?'Off':x.w.length==x.f.length?S.apis.length==1?'On':'All '+x.f.length:x.w.length+' of '+x.f.length}</span>
+ <span class="cut">${none?k.need=='body'?'Needs a body':'Needs a param':x.state}</span><span class="r soft">${x.req?num(x.req):''}</span></div>`}).join('')}).join('')}
+function detailTop(){const k=K[S.kind],x=facts(k),on=x.w.length,rest=x.f.length-on,act=x.w.some(a=>/run|wait/.test(a.jobs[k.id].st));
+ return`<h1>${k.label}</h1><p>${esc(k.text)}.</p>${k.warn?`<p class="hold">${esc(k.warn)}</p>`:''}
+ <div class="row">${on?`<button class="b" data-do="again">Scan again</button>`:`<button class="b go" data-do="on" ${x.f.length?'':'disabled'}>Turn on for ${pl(x.f.length,'API')}</button>`}
+ ${on&&rest?`<button class="b" data-do="on">Add to the other ${rest}</button>`:''}${act?'<button class="b red" data-do="stop">Stop</button>':''}</div>
+ <div class="sec">APIs <span class="soft">${on} of ${x.f.length}${S.apis.length>x.f.length?', '+(S.apis.length-x.f.length)+" don't fit":''}</span></div>
+ <div class="apis">${x.f.map(a=>{const c=cell(a,k);return`<div class="ap"><button data-api="${a.id}" role="switch" aria-checked="${!!a.jobs[k.id]}" aria-label="${esc(name(a))}">${sw(1,a.jobs[k.id]?1:0)}</button><span class="cut" title="${esc(name(a))}">${esc(name(a))}</span><span class="${c[1]||'soft'}">${a.jobs[k.id]?c[0]:''}</span></div>`}).join('')||`<span class="soft">${why(S.apis[0],k)}. None of your requests has one.</span>`}</div>`}
+function matrix(){return`<table><colgroup><col style="width:250px">${KINDS.map(()=>'<col>').join('')}</colgroup><thead><tr class="g"><th class="n"></th>${Object.entries(GROUPS).map(([g,t])=>`<th class="edge" colspan="${KINDS.filter(k=>k.g==g).length}">${t}</th>`).join('')}</tr>
+ <tr><th class="n">API</th>${KINDS.map((k,i)=>`<th class="${i&&KINDS[i-1].g==k.g?'':'edge'}"><button data-col="${k.id}" title="Open ${k.label}">${k.label}</button></th>`).join('')}</tr></thead>
+ ${S.apis.filter(a=>name(a).toLowerCase().includes((S.aq||'').toLowerCase())).map(a=>`<tr><td class="n cut" title="${esc(name(a))}">${esc(name(a))}</td>${KINDS.map((k,i)=>{const c=cell(a,k);return`<td class="${i&&KINDS[i-1].g==k.g?'':'edge'}">${c[0]=='–'?`<span class="c" title="${c[2]}">–</span>`:`<button class="c ${c[1]}" title="${c[2]}" data-cell="${a.id}:${k.id}">${c[0]}</button>`}</td>`}).join('')}</tr>`).join('')}</table>`}
+
+/* ---- settings ---- */
+const val=(key,def,own)=>own&&S.own[own]&&key in S.own[own]?S.own[own][key]:key in S.vals?S.vals[key]:def;
+const isCh=(key,own)=>own?!!S.own[own]&&key in S.own[own]:key in S.vals;
+function row(g,s,own){const[l,d,h]=s,key=g[0]+'/'+l,v=val(key,d,own),ch=isCh(key,own);
+ const dim=l=='Path to your wordlist'&&!val('Wordlists/Your own wordlist',false,own);
+ return`<div class="s ${dim?'dim':''}"><span>${esc(l)}${ch?`<button class="chg" data-reset="${esc(key)}">${own?'Use shared value':'Reset'}</button>`:''}<small>${esc(h)}</small></span>`+
+ (typeof d=='boolean'?`<button class="sw ${v?'on':''}" role="switch" aria-checked="${v}" aria-label="${esc(l)}" data-set="${esc(key)}"></button>`:`<input type="text" class="${typeof d=='number'?'':'wide'}" value="${esc(v)}" aria-label="${esc(l)}" data-set="${esc(key)}" data-n="${typeof d=='number'?1:''}">`)+`</div>`}
+function groups(pick,own,q,changed){q=(q||'').toLowerCase();return SETS.filter(pick).map(g=>{const ok=(l,h)=>(g[0]+' '+l+' '+(h||'')).toLowerCase().includes(q);
+ const rows=g[3].filter(s=>(!own||!s[3]||s[3].includes(own))&&ok(s[0],s[2])&&(!changed||isCh(g[0]+'/'+s[0],own)));
+ const chips=(g[4]||[]).filter(c=>ok(c[0])&&(!changed||isCh(g[0]+'/'+c[0],own)));if(!rows.length&&!chips.length)return'';
+ const cs=chips.length?`<div class="chips">${chips.map(c=>{const key=g[0]+'/'+c[0],v=val(key,c[1],own);return`<button class="b sm ${v?'on':''}" aria-pressed="${v}" data-set="${esc(key)}">${c[0]}</button>`}).join('')}</div>`:'';
+ return`<section class="grp ${own&&rows.length>8?'long':''}"><h3>${g[0]}${own?'':` <span class="soft">${PAGES[g[1]]}</span>`}</h3>${g[0]=='Params to check'?cs+rows.map(s=>row(g,s,own)).join(''):rows.map(s=>row(g,s,own)).join('')+cs}</section>`}).join('')}
+const defOf=key=>{const i=key.indexOf('/'),g=SETS.find(g=>g[0]==key.slice(0,i)),l=key.slice(i+1);return[...g[3],...(g[4]||[])].find(s=>s[0]==l)[1]};
+function put(key,v,own){const box=own?(S.own[own]=S.own[own]||{}):S.vals,base=own?val(key,defOf(key)):defOf(key);if(v===base)delete box[key];else box[key]=v}
+
+/* ---- log ---- */
+function seen(r){const L=S.log,q=L.q.toLowerCase();return(L.api===''||r.a&&r.a.id==L.api)&&(r.lines.some(x=>L.lv[x.l])||r.a&&r.a.jobs[r.k.id].r==r&&!r.end)&&(!q||((r.a?name(r.a)+' '+r.k.label:'')+' '+r.lines.map(x=>x.x).join(' ')).toLowerCase().includes(q))}
+function what(r){if(!r.a)return[r.text,''];const n=r.lines.filter(x=>x.find);if(!r.end){const j=r.a.jobs[r.k.id];return j&&j.r==r&&j.st=='run'?[Math.floor(j.pct)+'%'+(n.length?', '+n.length+' found: '+n[0].find[0]:''),'live']:['Stopped','bad']}
+ return n.length?[n.length+' found: '+[...new Set(n.map(x=>x.find[0]))].join(', '),'done bold']:['Nothing found','soft']}
+const counts=()=>{const c={f:0,i:0,w:0,e:0,d:0};S.runs.forEach(r=>r.lines.forEach(x=>c[x.l]++));return c};
+const steps=r=>r.lines.filter(x=>S.log.lv[x.l]).map(x=>`<div class="st"><span class="soft">${at(x.t)}</span><span class="${{f:'done',i:'soft',w:'hold',e:'bad',d:'soft'}[x.l]}">${LV[x.l]}</span><span>${x.find?`<a data-find>${esc(x.x)}</a>`:esc(x.x)}</span></div>`).join('')||'<p class="soft">The filters hide every line of this scan.</p>';
+const stepHead=r=>r.a?`<div class="tt"><b>${esc(r.k.label)} on ${esc(name(r.a))}</b><span class="soft">${pl(r.req,'request')} in ${took((r.end||S.clock)-r.start)}</span><button class="b sm" data-go="APIs">Open API</button><button class="b sm" data-go="Logger">Show requests</button></div>`:'';
+function lines(){const rs=S.runs.filter(seen),L=S.log;let sel=S.runs.find(r=>r.id==L.sel);
+ const cur=sel&&seen(sel)?sel:[...rs].reverse().find(r=>r.a)||rs[rs.length-1];
+ return[`<div class="l head"><span>Time</span><span>API</span><span class="sc">Scan</span><span>What happened</span><span class="r">Requests</span><span class="r">Took</span></div>`+
+ (rs.map(r=>{const w=what(r);return`<div class="l ${r==cur?'sel':''}" data-run="${r.id}"><span class="soft">${at(r.start)}</span><span title="${r.a?esc(name(r.a)):''}">${r.a?esc(name(r.a)):'<span class="soft">All APIs</span>'}</span><span class="sc">${r.k?r.k.label:''}</span><span class="${w[1]}" title="${esc(w[0])}">${esc(w[0])}</span><span class="r soft">${r.a?num(r.req):''}</span><span class="r soft">${r.a?took((r.end||S.clock)-r.start):''}</span></div>`+(r==sel&&r.a?`<div class="inl">${steps(r)}</div>`:'')}).join('')||`<p class="none" style="padding-left:16px">${S.runs.length?'Nothing matches these filters.':'Nothing in the log yet.'}</p>`),
+ cur?stepHead(cur)+steps(cur):'<p class="soft">Pick a line to see each step.</p>',rs.length]}
+
+/* ---- drawing: shells are drawn on a change of screen, parts on every tick ---- */
+const set=(el,h)=>{if(el&&el._h!==h){el.innerHTML=h;el._h=h}};
+function shell(){
+ $('#mock').innerHTML=`<span>Bản mock, dữ liệu giả.</span><span>Số API: <button data-many="" class="${S.many?'':'on'}">1</button><button data-many="1" class="${S.many?'on':''}">11</button></span><span>Nền: <button data-theme-to="light" class="${document.documentElement.dataset.theme=='dark'?'':'on'}">Sáng</button><button data-theme-to="dark" class="${document.documentElement.dataset.theme=='dark'?'on':''}">Tối</button></span>`;
+ $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view==S.view));const m=$('main');
+ if(S.view=='scans')m.innerHTML=`<div class="scans"><div class="bar"><div class="seg"><button data-mode="scan" class="${S.mode=='scan'?'on':''}">By scan</button><button data-mode="api" class="${S.mode=='api'?'on':''}">By API</button></div>${S.mode=='api'?`<input type="text" id="aq" placeholder="Search path" aria-label="Search path" value="${esc(S.aq||'')}"><span class="soft">Click Off to add a scan, Waiting to take it off, or a scan's name to open it.</span>`:'<span class="soft" id="sum"></span>'}</div>
+ ${S.mode=='scan'?`<div class="pair" id="pair"><div class="col" id="list"></div><div class="split" data-drag="pair"></div><div class="col"><div class="det"><div id="dt"></div><div class="sec">Settings for this scan <input type="text" id="sq" placeholder="Search" aria-label="Search this scan's settings"><button class="b sm" id="ownreset" hidden></button></div><div class="cols" id="dset"></div></div></div></div>`:'<div class="grid" id="mx"></div>'}</div>`;
+ else if(S.view=='settings')m.innerHTML=`<div class="sets"><div class="bar"><input type="text" id="q" placeholder="Search every setting" aria-label="Search every setting" value="${esc(S.q)}"><button class="b" id="ch"></button><button class="b" id="more">More</button><span class="saved" id="saved"></span></div><div class="page"><div class="cols" id="sets"></div></div></div>`;
+ else m.innerHTML=`<div class="other"><p>Tab này giữ nguyên như bản hiện tại.<br>Khung log bên dưới dùng chung cho mọi tab.</p></div>`;
+ draw(true)}
+function sets(){if(S.view=='settings'){const n=Object.keys(S.vals).length;$('#ch').textContent='Changed only'+(n?` (${n})`:'');$('#ch').classList.toggle('on',S.changed);$('#q').classList.toggle('used',!!S.q);
+ $('#saved').innerHTML=S.file?'<span>Saved in this Burp project and in C:\\work\\param0w0le-settings.json.</span><button class="link" data-file="0">Stop saving to the file</button>':'<span>Saved in this Burp project only.</span><button class="link" data-file="1">Also save to a file</button>';
+ $('#sets').innerHTML=groups(()=>true,null,S.q,S.changed)||`<p class="none">${S.changed&&!S.q?'Every setting is at its default.':'No setting matches this search.'}</p>`}
+ const d=$('#dset');if(d){const n=Object.keys(S.own[S.kind]||{}).length,b=$('#ownreset');b.hidden=!n;b.textContent=n>1?'Use shared value for all '+n:'Use shared value';d.innerHTML=groups(g=>g[2].includes(S.kind),S.kind,$('#sq').value)||'<p class="none">'+($('#sq').value?'No setting matches this search.':'This scan has no settings of its own.')+'</p>'}}
+function draw(all){
+ if(S.view=='scans'){if(S.mode=='scan'){set($('#list'),scanTable());set($('#dt'),detailTop());const on=KINDS.filter(k=>withK(k).length).length;set($('#sum'),`${on} of ${KINDS.length} scans on, ${pl(S.apis.length,'API')}. Pick a scan to see its APIs and settings.`)}else set($('#mx'),matrix())}
+ if(all)sets();
+ $('#pause').textContent=S.paused?'Resume scan':'Pause scan';$('#pause').classList.toggle('green',S.paused);const busy=queue().some(x=>x[2].st=='run');$('#speed').textContent='Speed: '+(S.paused?'paused':busy?'48 of 50 req/s':'idle, max 50 req/s');
+ const L=S.log,log=$('.log'),c=counts();log.classList.toggle('shut',!L.open);$('#app').style.gridTemplateRows=L.open?(L.max?'auto auto 0 minmax(0,1fr)':`auto auto minmax(0,1fr) min(${L.h}px,60dvh)`):'auto auto minmax(0,1fr) auto';
+ const last=S.runs.length?S.runs.map(r=>[r,r.lines[r.lines.length-1]]).sort((a,b)=>a[1].t-b[1].t).pop():null;
+ if(log._open!==L.open){log._open=L.open;$('.lh').innerHTML=L.open?`<button class="tog" data-log aria-expanded="true" title="Close the log"><i></i>Log</button><span id="lvs" style="display:contents"></span><button class="b sm" id="lapi"></button><input type="text" id="lq" placeholder="Search log" aria-label="Search log" value="${esc(L.q)}"><button class="b sm" id="lmore">More</button>`:`<button class="tog" data-log aria-expanded="false" title="Open the log"><i></i>Log</button><span class="cut" id="last" style="flex:1"></span><span class="row" id="mini" style="flex-wrap:nowrap"></span>`}
+ if(L.open){set($('#lvs'),Object.entries(LV).map(([k,t])=>`<button class="lv ${k} ${L.lv[k]?'on':''}" aria-pressed="${!!L.lv[k]}" data-lv="${k}">${t} ${c[k]}</button>`).join(''));
+  $('#lapi').textContent=L.api===''?'Every API':name(S.apis[L.api]);$('#lapi').classList.toggle('on',L.api!=='');$('#lq').classList.toggle('used',!!L.q);
+  const [a,b,n]=lines(),box=$('.lines');set(box,a);set($('.steps'),b);if(L.tail){box.scrollTop=1e6;L.seen=n}
+  const f=$('.fresh');f.hidden=L.tail||n<=L.seen;f.textContent=pl(n-L.seen,'new line')}
+ else{set($('#last'),last?`<span class="soft">${at(last[1].t)}</span>&ensp;${last[0].a?esc(name(last[0].a)+', '+last[0].k.label+': '):''}${esc(last[1].x)}`:'Nothing yet');
+  set($('#mini'),[['f','found','done'],['w','warnings','hold'],['e','errors','bad']].filter(x=>c[x[0]]).map(x=>`<span class="${x[2]} bold">${c[x[0]]} ${x[1]}</span>`).join(''))}}
+
+/* ---- actions ---- */
+function menu(at,items){close();const m=document.createElement('div');m.className='menu';items.forEach(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=()=>{close();f()};m.append(b)});document.body.append(m);
+ const r=at.getBoundingClientRect(),h=m.offsetHeight;m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';m.style.top=(r.bottom+h+8>innerHeight?r.top-h-4:r.bottom+4)+'px'}
+const close=()=>$$('.menu').forEach(m=>m.remove());
+function toast(t){$$('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+const off=(a,k)=>{const j=a.jobs[k.id];if(j&&j.st=='run'){say(j.r,'i','Turned off');j.r.end=S.clock}delete a.jobs[k.id]};
+const toggle=(ks,on)=>ks.forEach(k=>fit(k).forEach(a=>on?add(a,k):off(a,k)));
+document.addEventListener('click',e=>{const t=e.target,d=s=>t.closest(`[data-${s}]`)?.dataset[s.replace(/-(.)/g,(_,c)=>c.toUpperCase())];if(!t.closest('.menu'))close();
+ let v;if((v=d('many'))!==undefined){load(!!v);return shell()}if(v=d('theme-to')){document.documentElement.dataset.theme=v;$$('.logo img').forEach(i=>i.hidden=i.dataset.for!=v);return shell()}
+ if(v=d('view')){S.view=v;return shell()}if(v=d('mode')){S.mode=v;return shell()}
+ if(v=d('all')){const ks=KINDS.filter(k=>k.g==v&&fit(k).length);toggle(ks,!ks.every(k=>withK(k).length==fit(k).length));return draw()}
+ if(v=d('sw')){const k=K[v];S.kind=v;toggle([k],!withK(k).length);return draw(true)}
+ if(v=d('col')){S.kind=v;S.mode='scan';return shell()}
+ if(v=d('cell')){const[a,k]=v.split(':'),A=S.apis[a],j=A.jobs[k];if(!j)add(A,K[k]);else if(j.st=='wait')off(A,K[k]);else toast('Opens '+name(A)+' in the APIs tab');return draw()}
+ if((v=d('api'))!==undefined){const a=S.apis[v],k=K[S.kind];a.jobs[k.id]?off(a,k):add(a,k);return draw()}
+ if(v=d('do')){const k=K[S.kind];if(v=='on')toggle([k],true);if(v=='again')withK(k).forEach(a=>{off(a,k);add(a,k)});if(v=='stop')withK(k).forEach(a=>{if(/run|wait/.test(a.jobs[k.id].st))off(a,k)});return draw()}
+ if(v=d('kind')){if(v!=S.kind){S.kind=v;$('#sq').value='';$('#list').nextElementSibling.nextElementSibling.scrollTop=0}return draw(true)}
+ const own=t.closest('#dset')?S.kind:null;
+ if((v=d('set'))&&t.closest('button')){put(v,!val(v,defOf(v),own),own);return sets()}
+ if(v=d('reset')){own?delete S.own[own][v]:delete S.vals[v];return sets()}
+ if(t.id=='ownreset'){delete S.own[S.kind];return sets()}
+ if(t.id=='ch'){S.changed=!S.changed;return sets()}
+ if(t.id=='more')return menu(t,[['Export settings',()=>toast('Exports every setting to a JSON file')],['Import settings',()=>toast('Reads settings from a JSON file')],['Reset all',()=>{S.vals={};S.own={};sets();toast('Every setting is at its default')},'red']]);
+ if((v=d('file'))!==undefined){S.file=v=='1';return sets()}
+ if(t.id=='pause'){S.paused=!S.paused;return draw()}
+ if(v=d('lv')){S.log.lv[v]=!S.log.lv[v];return draw()}
+ if(t.id=='lapi')return menu(t,[['Every API',()=>{S.log.api='';draw()}],...S.apis.map(a=>[name(a),()=>{S.log.api=a.id;draw()}])]);
+ if(t.id=='lmore')return menu(t,[['Copy lines',()=>toast('Copied the lines shown')],['Save to a file',()=>toast('Saves the lines shown')],[S.log.max?'Normal size':'Fill the window',()=>{S.log.max=!S.log.max;draw()}],['Clear log',()=>{S.runs=S.runs.filter(r=>r.a&&!r.end);draw()},'red']]);
+ if(t.closest('.tog')||t.closest('.shut .lh')){S.log.open=!S.log.open;if(!S.log.open)S.log.max=false;else S.log.tail=true;return draw()}
+ if(v=d('run')){S.log.sel=S.log.sel==v&&innerWidth<1100?null:+v;return draw()}
+ if(t.closest('.fresh')){S.log.tail=true;S.log.sel=null;return draw()}
+ if(v=d('go')){if(v=='APIs'||v=='Logger'){S.view=v.toLowerCase();return shell()}}
+ if(t.closest('[data-find]')){S.view='findings';return shell()}
+ if(t.id=='speed'||t.id=='add')toast('Giữ nguyên như bản hiện tại')});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){S.q=t.value;S.changed=false;sets()}if(t.id=='sq')sets();if(t.id=='aq'){S.aq=t.value;draw()}if(t.id=='lq'){S.log.q=t.value;draw()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.set){const n=Number(t.value);if(t.dataset.n&&(t.value.trim()===''||isNaN(n))){toast('This needs a number');return sets()}const own=t.closest('#dset')?S.kind:null;put(t.dataset.set,t.dataset.n?n:t.value,own);sets()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.set)e.target.blur();if(e.key=='Escape'){close();if(e.target.matches('#q,#sq,#aq,#lq')){e.target.value='';e.target.dispatchEvent(new Event('input',{bubbles:true}))}}});
+/* no redraw while the mouse is held, so a click never lands on a row that was just replaced */
+let held=false,drag=null;
+document.addEventListener('pointerdown',e=>{held=true;const s=e.target.closest('[data-drag]');if(!s)return;drag=s.dataset.drag;s.setPointerCapture(e.pointerId);e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(drag=='log'){S.log.max=false;S.log.h=Math.max(90,innerHeight-e.clientY);return draw()}
+ const p=$(drag=='pair'?'#pair':'.lb'),r=p.getBoundingClientRect(),x=Math.min(.8,Math.max(.25,(e.clientX-r.left)/r.width));p.style.gridTemplateColumns=`minmax(0,${x}fr) 6px minmax(0,${1-x}fr)`});
+for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{drag=null;setTimeout(()=>held=false)});
+$('.lines').addEventListener('scroll',e=>{const b=e.target;S.log.tail=b.scrollHeight-b.scrollTop-b.clientHeight<30;if(S.log.tail)S.log.seen=S.runs.filter(seen).length});
+setInterval(()=>{if(held)return;tick();draw()},600);
+load(false);shell();
+</script></body></html>

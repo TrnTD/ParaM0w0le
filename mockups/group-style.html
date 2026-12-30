@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ParaM0w0le mock: group styles</title>
+<style>
+:root{--bg:#fff;--line:#dcd9e4;--ink:#25232d;--soft:#625e6d;--btn:#efeef3;--btnh:#e5e3ec;--off:#b3afc0;--band:#dbd9e5;--bandh:#d1cfdd;--onband:#4d4957;
+--rose:#b4235a;--rosef:#c62a64;--onrose:#fff;--wash:#fdeaf0;--tint:#fbd9e5;--hit:#e9b3c6;--split:#efeef2;
+--done:#157347;--run:#1d4fd7;--wait:#8fa8ee;--nap:#645f70;--stop:#645f70;--fail:#b81c1c;--idle:#a39eb3;
+--High:#b81c1c;--Medium:#e86a00;--Low:#157347;--Info:#1488cc;--letter:#fff;--red:#be201c;--code:Consolas,"Cascadia Mono",monospace;color-scheme:light}
+.dark{--bg:#211f27;--line:#474351;--ink:#edebf2;--soft:#aba6b8;--btn:#35323e;--btnh:#45424f;--off:#6d6878;--band:#474452;--bandh:#4f4c5b;--onband:#c4bfce;
+--rose:#fa93ad;--rosef:#fa93ad;--onrose:#211f27;--wash:#4a2c38;--tint:#5f3042;--hit:#7d4a5e;--split:#3a3843;
+--done:#5fd49a;--run:#85a9ff;--wait:#647dc6;--nap:#cfcad9;--stop:#cfcad9;--fail:#ff8577;--idle:#7d798c;
+--High:#ff8577;--Medium:#ff9d4d;--Low:#5fd49a;--Info:#62c1f5;--letter:#211f27;--red:#ff8f78;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:13px/18px "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:auto auto auto minmax(0,2.2fr) auto minmax(0,1fr);overflow:hidden;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:2px solid #4b7be0;outline-offset:-2px}
+.soft{color:var(--soft)}svg{display:block}
+.demo{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding:6px 12px;background:#25232d;color:#c9c5d4}
+.demo span{display:flex;gap:3px;align-items:center}.demo button{padding:3px 10px;border-radius:5px}.demo button.on{background:#edebf2;color:#25232d;font-weight:600}
+.b{background:var(--btn);padding:4px 11px;border-radius:5px;display:inline-flex;gap:7px;align-items:center;white-space:nowrap}.b:hover:not(:disabled){background:var(--btnh)}.b:disabled{color:var(--off)}.b.main{background:var(--rosef);color:var(--onrose);font-weight:600}
+.host{display:flex;gap:14px;align-items:center;padding:8px 12px 4px}.host .ring{width:56px;height:56px}.host .end{margin-left:auto;display:flex;gap:6px;align-items:center}.host .end b{color:var(--rose)}
+.ring{border-radius:50%;display:grid;place-items:center;flex:none;position:relative}.ring::before{content:"";position:absolute;inset:var(--t);border-radius:50%;background:var(--in,var(--bg))}.ring b{position:relative}
+.bar{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;padding:5px 12px 7px;border-bottom:1px solid var(--line)}
+.bar input{border:1px solid var(--line);border-radius:5px;padding:4px 9px;width:190px}.bar>i,#chips>i{width:1px;height:18px;background:var(--line);margin:0 4px}
+.chip{display:flex;gap:6px;align-items:center;padding:4px 9px;border-radius:5px;color:var(--soft)}.chip:hover:not(:disabled){background:var(--btn)}.chip.on{background:var(--tint);color:var(--rose);font-weight:600}.chip:disabled{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;display:inline-block}.dot.IDLE{background:none;border:1.7px solid var(--soft)}
+.scroll{overflow:auto;scrollbar-width:thin;min-height:0}
+.g{display:grid;grid-template-columns:var(--cols);position:relative}.g>*{min-width:0;padding-right:14px}
+.right{--cols:48px 70px 78px minmax(150px,3fr) minmax(250px,2.4fr) minmax(230px,2.6fr) 86px 70px 78px 84px 46px}
+.left{--cols:48px 76px 70px 78px minmax(150px,3fr) minmax(250px,2.4fr) minmax(230px,2.6fr) 86px 70px 78px 46px}
+.left .run{order:1}.left .g>:first-child{order:0}.left .g>:not(:first-child):not(.run){order:2}
+.right .run{order:1}.right .setup{order:2}
+.head{position:sticky;top:0;z-index:3;background:var(--bg);color:var(--soft);border-bottom:1px solid var(--line);padding-block:4px}
+.row{padding:8px 0;cursor:default}.row::before{content:"";position:absolute;z-index:0;inset:0 0 0 var(--in0);border-bottom:1px solid var(--line)}.right{--in0:56px}.left{--in0:126px}
+.row.last::before{border-bottom-color:transparent}.row>*{position:relative}
+.row.sel::before{background:var(--wash);border-left:3px solid var(--rose)}
+.tk{display:flex;gap:6px;padding:1px 0 0 6px!important}.grip{color:var(--off);cursor:grab}
+.t{width:16px;height:16px;border:1.5px solid var(--off);border-radius:4px;position:relative;background:var(--bg)}.t.on,.t.part{background:var(--rosef);border-color:var(--rosef)}.t.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--onrose);border-width:0 2px 2px 0;transform:rotate(45deg)}.t.part::after{content:"";position:absolute;left:2px;right:2px;top:5.5px;height:2px;background:var(--onrose)}
+.ord{padding-left:18px}.m{color:var(--soft);font-size:12px}.p{font-weight:600;overflow-wrap:anywhere}.p i{font-style:normal;font-weight:400;color:var(--soft)}
+.sc{display:flex;gap:7px}.sc .dot{margin-top:4px}.sc>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.num{text-align:right;color:var(--soft)}
+.f{display:grid;gap:1px;border-radius:7px}.f div{display:grid;grid-template-columns:26px 122px 52px minmax(0,1fr);align-items:center;color:var(--soft);line-height:22px}.f b{font:600 12.5px/22px var(--code);color:var(--ink)}.f span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.group{background:var(--band);margin:16px 0 5px;min-height:50px;align-items:center}.group.first{margin-top:0}.group:hover{background:var(--bandh)}
+.group .nm{grid-column:span 3;display:flex;gap:12px;align-items:baseline;white-space:nowrap}.group .nm b{font-size:16px}.group small,.group .nm span{color:var(--onband);font-size:12px}.group .nm button{align-self:center}
+.group .sc{align-items:center;gap:11px}.group .ring{width:32px;height:32px;--in:var(--band)}.group:hover .ring{--in:var(--bandh)}.group .num{color:var(--ink);font-weight:600}
+.group .fo{display:flex;gap:7px;align-items:center}
+/* group styles */
+.group{--gb:#fff;--gh:#fff;color:var(--ink)}.dark .group{--gb:#625f6e;--gh:#7a7688}
+.group.rest{background:none!important;border-bottom:1px solid var(--line);min-height:40px;margin-bottom:0}.group.rest .nm b{font-size:14px;color:var(--soft)}.group.rest::before,.group.rest::after{display:none}
+/* 1 dark band */
+.s1 .group:not(.rest){--band:#37324a;--bandh:#443e5a;--ink:#fff;--onband:#cdc8dc;--soft:#cdc8dc;--off:#8f89a3;--done:#5fd49a;--run:#9dbaff;--wait:#7189cf;--idle:#7d779a;--nap:#cfcad9;--High:#ff8577;--Medium:#ff9d4d;--Low:#5fd49a;--Info:#62c1f5;--letter:#211f27;--gb:#544d6d;--gh:#6a6287}
+.s1.dark .group:not(.rest){--band:#cbc4e2;--bandh:#d8d2eb;--ink:#211f27;--onband:#4a4460;--soft:#4a4460;--off:#8a83a3;--done:#0d6b40;--run:#1b48c4;--wait:#6d84d4;--idle:#9a93b3;--nap:#555065;--High:#b81c1c;--Medium:#c25600;--Low:#157347;--Info:#0f6fa9;--letter:#fff;--gb:#e9e5f5;--gh:#fff;--bg:#e9e5f5}
+/* 2 lilac */
+.s2 .group:not(.rest){--band:#e3dcfb;--bandh:#d9d0f8;--onband:#514a6b}.s2 .group:not(.rest) .nm b{color:#4a2fa8}
+.s2.dark .group:not(.rest){--band:#3b3260;--bandh:#463c70;--onband:#c9c1e6;--gb:#574c85;--gh:#6b5fa0}.s2.dark .group:not(.rest) .nm b{color:#cdbfff}
+/* 3 ice blue */
+.s3 .group:not(.rest){--band:#d3e5f7;--bandh:#c5dcf3;--onband:#41556a}.s3 .group:not(.rest) .nm b{color:#154a7d}
+.s3.dark .group:not(.rest){--band:#233f5a;--bandh:#2b4b6a;--onband:#b9cee2;--gb:#3c5f80;--gh:#4d7499}.s3.dark .group:not(.rest) .nm b{color:#a9d3fb}
+/* 4 no band, strong line */
+.s4 .group:not(.rest),.s5 .group:not(.rest){--band:var(--bg);--bandh:var(--bg);--onband:var(--soft);--gb:var(--btn);--gh:var(--btnh);margin-top:26px}.s4 .group.first,.s5 .group.first{margin-top:4px!important}
+.s4 .group:not(.rest){border-bottom:2px solid var(--ink)}.s4 .group:not(.rest) .nm b{font-size:19px}
+/* 5 name tag */
+.s5 .group:not(.rest){border-bottom:2px solid var(--tag)}.s5{--tag:#37324a;--tagt:#fff}.s5.dark{--tag:#cbc4e2;--tagt:#211f27}
+.s5 .group:not(.rest) .nm b{background:var(--tag);color:var(--tagt);padding:14px 16px 13px!important;border-radius:7px 7px 0 0;align-self:end;font-size:15px;margin:-6px 0 -17px}
+.group .run button,.group .setup button,.group .dots{background:var(--gb)}.group .run button:hover:not(:disabled),.group .setup button:hover,.group .dots:hover{background:var(--gh);color:var(--ink)}
+.dots{width:32px;height:26px;border-radius:6px;font-weight:700;color:var(--ink)}.group .setup{color:var(--ink)}
+.row .run button,.row .setup button{background:var(--btn)}.sel .run button,.sel .setup button{background:var(--bg)}.setup button{height:26px;display:grid;place-items:center}
+/* the two run buttons: always here, never move */
+.run{display:flex;gap:4px;padding:0!important}.row .run{margin:-4px 0}.head .run{padding-left:8px!important}
+.run button{width:32px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--ink)}.run button:hover:not(:disabled){background:var(--tint);color:var(--rose)}.group .run button:hover:not(:disabled){background:var(--bg)}
+.run button.x:hover:not(:disabled){color:var(--red)}.run button:disabled{color:var(--off);opacity:.55}.run button.again{color:var(--soft)}.run button.empty{color:var(--off)}
+.setup button{padding:4px 8px;margin:-4px 0;border-radius:6px}.setup button:hover{background:var(--tint);color:var(--rose)}.sel .setup{color:var(--rose)}
+.act{display:flex;gap:6px;align-items:center;padding:7px 12px;border-block:1px solid var(--line)}.act>div{flex:1;min-width:0}
+.low{display:grid;grid-template-columns:330px 1fr 1fr;min-height:0}.low>*{overflow:auto;border-right:1px solid var(--line);padding:8px 12px}.low pre{font:12.5px/17px var(--code);margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere}mark{background:var(--hit);color:inherit}
+.pop{position:fixed;z-index:20;background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:5px;box-shadow:0 6px 20px #0003}.pop button{display:block;width:100%;text-align:left;padding:4px 26px 4px 10px;border-radius:4px}.pop button:hover{background:var(--btn)}.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}.pop .red{color:var(--red)}
+.pop.dlg{width:330px;padding:12px 14px}.dlg label{display:flex;gap:9px;padding:4px 0}.dlg input{accent-color:var(--rosef);width:16px;height:16px}.dlg div{display:flex;gap:6px;margin-top:10px}.dlg div button{width:auto;padding:4px 12px;background:var(--btn)}
+#tip{position:fixed;z-index:30;background:var(--ink);color:var(--bg);padding:4px 9px;border-radius:5px;pointer-events:none;max-width:300px}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="demo"><b>Group style</b><span id="styles"></span><span><button data-dark="0">Light</button><button data-dark="1">Dark</button></span><span><button data-reset>Start over</button></span></div>
+<div class="host" id="host"></div>
+<div class="bar" id="bar"></div>
+<div class="scroll" id="table"></div>
+<div class="act" id="act"></div>
+<div class="low" id="low"></div>
+<div id="tip" hidden></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svg=(d,w=16,x='')=>`<svg width="${w}" height="${w}" viewBox="0 0 16 16" ${x}>${d}</svg>`;
+const I={play:svg('<path d="M4.5 2.6v10.8c0 .5.5.8.9.5l8-5.4c.4-.2.4-.8 0-1l-8-5.4c-.4-.3-.9 0-.9.5z" fill="currentColor"/>'),
+pause:svg('<rect x="3.5" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1" fill="currentColor"/>'),
+stop:svg('<rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.6" fill="currentColor"/>'),
+again:svg('<path d="M13 8a5 5 0 1 1-1.6-3.7M11.8 1.8v2.8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+empty:svg('<path d="M5 3.2v9.6l7.4-4.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'),
+setup:svg('<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5h5.7M11.8 4.5h2.7M1.5 11.5h2.7M8.8 11.5h5.7"/><circle cx="9.5" cy="4.5" r="2"/><circle cx="6.5" cy="11.5" r="2"/></g>'),
+grip:'<svg width="8" height="16" viewBox="0 0 8 16" fill="currentColor"><circle cx="1.5" cy="3" r="1.3"/><circle cx="6.5" cy="3" r="1.3"/><circle cx="1.5" cy="8" r="1.3"/><circle cx="6.5" cy="8" r="1.3"/><circle cx="1.5" cy="13" r="1.3"/><circle cx="6.5" cy="13" r="1.3"/></svg>',
+bug:s=>`<svg width="22" height="20" viewBox="0 0 22 20"><g stroke="var(--${s})" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 8 2.3 5.8M16.5 8l3.2-2.2M4.5 12H1.2M17.5 12h3.3M5.5 15.5 2.5 18M16.5 15.5l3 2.5M9 3 7.5 1M13 3l1.5-2"/></g><path d="M7.3 5.2a3.7 3.6 0 0 1 7.4 0z" fill="var(--${s})"/><rect x="4.5" y="5" width="13" height="14.5" rx="6.2" fill="var(--${s})"/><text x="11" y="15.8" text-anchor="middle" font-size="10" font-weight="700" fill="var(--letter)" font-family="sans-serif">${s[0]}</text></svg>`};
+const WORD={IDLE:'Not started',RUN:'Running',WAIT:'Waiting',DONE:'Done',NAP:'Paused',STOP:'Stopped',FAIL:'Failed'},SEV=['High','Medium','Low','Info'];
+const KINDS=['Query params','Headers','Body params','Cookies','Unkeyed param','Fat GET'];
+const q=['debug','Low','Query','Changes the response'],x=['x-forwarded-host','High','Header','The cached page keeps your value'],xm=['x-forwarded-host','Medium','Header','Shows up in the response'];
+let apis,groups,open,ticks,filt,sev,side='right',dark=false,undo=null,style=1;
+const STYLES=['Now (grey)','1 Dark band','2 Lilac','3 Ice blue','4 Line only','5 Name tag'];
+const J=(...l)=>l.map(([k,s,p=0])=>({k:KINDS[k],s,p}));
+function reset(){let n=0;const A=(m,p,g,jobs,f=[],o={})=>({id:++n,m,p,g,jobs,f,sent:jobs.reduce((t,j)=>t+(j.s=='DONE'?110:j.s=='RUN'||j.s=='FAIL'||j.s=='STOP'?Math.round(j.p*1.4):0),0),paused:false,why:'',...o});
+groups=[{n:'Checkout flow',one:true},{n:'Account',one:true},{n:'Orders',one:false}];
+apis=[A('POST','/v2/orders',0,J([0,'DONE'],[1,'DONE'],[2,'DONE']),[xm,q]),A('GET','/v2/orders?page=1',0,J([4,'RUN',40],[5,'WAIT'],[0,'DONE'],[1,'DONE']),[x,q]),A('POST','/v2/auth/login',0,J([3,'WAIT'],[0,'DONE']),[q]),A('GET','/v2/users/me',0,J([3,'READY'],[0,'DONE'],[1,'DONE']),[q]),
+A('GET','/v2/search?q=shoes',1,J([0,'DONE'],[1,'DONE']),[q]),A('GET','/v2/products?sort=price',1,[]),
+A('GET','/v2/cart',2,J([1,'READY'],[0,'READY'])),A('PUT','/v2/cart/items/5531',2,J([0,'READY'],[2,'READY'])),
+A('GET','/v2/coupons',-1,J([0,'FAIL',30],[1,'DONE']),[],{why:'No answer from the server'}),A('GET','/v2/shipping/rates',-1,J([1,'STOP',62],[3,'READY'])),A('GET','/v2/reviews?item=8',-1,J([4,'RUN',15],[1,'DONE']),[xm],{paused:true}),A('DELETE','/v2/users/me/sessions',-1,J([0,'WAIT'],[1,'WAIT']),[],{paused:true,held:true})];
+open=2;ticks=new Set();filt=new Set();sev=new Set();undo=null;closePop();draw()}
+const has=(a,s)=>a.jobs.some(j=>j.s==s),active=a=>has(a,'RUN')||has(a,'WAIT');
+const stage=a=>active(a)?a.paused?'NAP':has(a,'RUN')?'RUN':'WAIT':has(a,'FAIL')?'FAIL':has(a,'STOP')?'STOP':!a.jobs.length||has(a,'READY')?'IDLE':'DONE';
+// what the first button does on this API
+const verb=a=>active(a)?a.paused?'Resume':'Pause':has(a,'FAIL')||has(a,'STOP')?'Try again':!a.jobs.length?'Choose scans':has(a,'READY')?'Start':'Run again';
+const members=g=>apis.filter(a=>a.g==g);
+function gverb(g){const l=members(g),on=l.filter(active);if(on.length)return on.every(a=>a.paused)?'Resume':'Pause';if(l.some(a=>has(a,'FAIL')||has(a,'STOP')))return'Try again';if(l.some(a=>has(a,'READY')))return'Start';return l.some(a=>a.jobs.length)?'Run again':'Choose scans'}
+const set=(a,from,to)=>a.jobs.forEach(j=>{if(from.includes(j.s)){j.s=to;if(to=='WAIT')j.p=0}});
+function doIt(v,l,at){if(v=='Choose scans')return setup(l[0],at);for(const a of l){if(v=='Pause'&&active(a))a.paused=true;if(v=='Resume'&&active(a)){a.paused=false;a.held=false}
+if(v=='Stop'&&active(a)){set(a,['RUN'],'STOP');set(a,['WAIT'],'READY');a.paused=a.held=false}
+if(v=='Start'&&!active(a))set(a,['READY'],'WAIT');if(v=='Try again'&&!active(a)){set(a,['FAIL','STOP'],'WAIT');a.why=''}if(v=='Run again'&&!active(a)&&a.jobs.length&&!has(a,'READY'))set(a,['DONE'],'WAIT')}step(0);draw()}
+// one API at a time in a "one by one" group
+function step(by){let ch=false;for(const a of apis){if(a.paused||!active(a))continue;const g=groups[a.g];if(g&&g.one){const first=members(a.g).find(b=>active(b)&&!b.paused&&has(b,'RUN'))||members(a.g).find(b=>active(b)&&!b.paused);if(first!=a)continue}
+let j=a.jobs.find(j=>j.s=='RUN');if(!j){j=a.jobs.find(j=>j.s=='WAIT');j.s='RUN';j.p=0;ch=true}if(by){j.p+=by;a.sent+=2;ch=true;if(j.p>=100){j.s='DONE';j.p=0}}}return ch}
+const words=a=>{if(!a.jobs.length)return'<b>Not started</b><span class="soft">, no scans chosen</span>';if(a.jobs.every(j=>j.s=='READY'))return'<b>Not started</b><span class="soft">: '+a.jobs.map(j=>j.k).join(', ')+'</span>';
+const w=j=>({DONE:'<span style="color:var(--done)">done</span>',READY:'<b>not started</b>',WAIT:a.held?'<b>on hold</b>':a.paused?'<b>paused</b>':'<span class="soft">waiting</span>',FAIL:'<b style="color:var(--fail)">failed</b>',STOP:'<b>stopped</b>',RUN:a.paused?`<b>paused at ${j.p|0}%</b>`:`<b style="color:var(--run)">${j.p|0}%</b>`}[j.s]);
+return['RUN','FAIL','STOP','READY','WAIT','DONE'].map(s=>a.jobs.filter(j=>j.s==s)).filter(l=>l.length).map(l=>l.map(j=>j.k).join(', ')+' '+w(l[0])).join(', ')};
+const PART={DONE:'done',RUN:'run',WAIT:'wait',NAP:'nap',STOP:'stop',FAIL:'fail',READY:'idle'},NAME={DONE:'done',RUN:'running',WAIT:'waiting',NAP:'paused',STOP:'stopped',FAIL:'failed',READY:'not started'};
+function tally(l){const n={};l.forEach(a=>a.jobs.forEach(j=>{const s=a.paused&&(j.s=='RUN'||j.s=='WAIT')?'NAP':j.s;n[s]=(n[s]||0)+1}));const all=Object.values(n).reduce((a,b)=>a+b,0),none=l.filter(a=>!a.jobs.length).length;return{n,all,none}}
+function ring(t,w,extra=''){let at=0,sum=t.all+t.none||1,s=[];for(const k in PART){const c=(t.n[k]||0)+(k=='READY'?t.none:0);if(c){s.push(`var(--${PART[k]}) ${at/sum*360}deg ${(at+=c)/sum*360}deg`)}}return`<span class="ring" style="--t:${w}px;background:conic-gradient(${s.join()||'var(--idle) 0 360deg'})">${extra}</span>`}
+const list=(t,skip)=>Object.keys(PART).filter(k=>t.n[k]&&k!=skip).map(k=>t.n[k]+' '+NAME[k]).join(', ');
+function runCell(v,canStop,key,n,name){const icon=v=='Pause'?I.pause:v=='Run again'||v=='Try again'?I.again:v=='Choose scans'?I.empty:I.play;const on=n>1?` ${n} ticked APIs`:name?` ${name}`:'';
+const tip={Start:'Start'+on,Pause:'Pause'+on,Resume:'Resume'+on,'Try again':'Try again: run the scans that failed or stopped','Run again':'Run every scan again','Choose scans':'No scans chosen yet. Click to choose them'}[v];
+return`<div class="run"><button class="${v=='Run again'?'again':v=='Choose scans'?'empty':''}" data-go="${key}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${icon}</button><button class="x" data-stop="${key}" data-tip="${esc('Stop'+on+'. Scans that haven\'t run stay chosen')}" aria-label="Stop" ${canStop?'':'disabled'}>${I.stop}</button></div>`}
+const passes=a=>(!filt.size||filt.has(stage(a)))&&(!sev.size||a.f.some(f=>sev.has(f[1])))&&(a.m+a.p).toLowerCase().includes((window.q||'').toLowerCase());
+function row(a,last){const l=ticks.has(a.id)?apis.filter(b=>ticks.has(b.id)):[a],all=members(a.g),i=all.indexOf(a)+1,[p,qs]=a.p.split('?');
+return`<div class="g row ${open==a.id?'sel':''} ${last?'last':''}" data-row="${a.id}"><span class="tk"><span class="grip">${I.grip}</span><button class="t ${ticks.has(a.id)?'on':''}" data-tick="${a.id}" aria-label="Tick"></button></span><span class="ord soft">${a.g>=0?i:''}</span><span class="m">${a.m}</span><span class="p">${p}${qs?'<i>?'+qs+'</i>':''}</span><span class="sc"><i class="dot ${stage(a)}" style="--c:var(--${{RUN:'run',WAIT:'wait',DONE:'done',NAP:'nap',STOP:'stop',FAIL:'fail',IDLE:'idle'}[stage(a)]})"></i><span>${words(a)}</span></span><span class="f">${a.f.map(f=>`<div>${I.bug(f[1])}<b>${f[0]}</b><span>${f[2]}</span><span>${f[3]}</span></div>`).join('')}</span><span class="num">${a.sent||''}</span><span class="num">${a.jobs.some(j=>j.s=='DONE')?200:''}</span><span class="num">${a.jobs.some(j=>j.s=='DONE')?'11,229':''}</span>${runCell(verb(a),active(a),'a'+a.id,l.length)}<span class="setup"><button data-setup="${a.id}" data-tip="Set up scans">${I.setup}</button></span></div>`}
+function head(g,l,first){const G=groups[g],m=members(g),t=tally(m),tk=l.filter(a=>ticks.has(a.id)).length,f=m.flatMap(a=>a.f),worst=SEV.find(s=>f.some(x=>x[1]==s)),run=m.filter(a=>stage(a)=='RUN'),idle=m.filter(a=>stage(a)=='IDLE').length,v=G?gverb(g):'';
+const say=run.length?`<b style="color:var(--run)">Running${G&&G.one?` ${m.indexOf(run[0])+1} of ${m.length}`:` ${run.length} at once`}</b>`:v=='Resume'?'<b>Paused</b>':v=='Try again'?'<b>Stopped before the end</b>':idle?`<b>${idle==m.length?'Not started':idle+' of '+m.length+' not started'}</b>`:'<b style="color:var(--done)">Finished</b>';
+return`<div class="g group ${first?'first':''} ${G?'':'rest'}"><span class="tk" style="padding-top:0!important"><span class="grip" style="color:var(--onband)">${G?I.grip:'<svg width="8" height="16"></svg>'}</span><button class="t ${tk==l.length?'on':tk?'part':''}" data-tickg="${g}" aria-label="Tick the group"></button></span><span class="nm"><b style="padding-left:4px">${G?G.n:'Not in a group'}</b><span>${m.length} APIs${G?G.one?', one by one':', all at once':''}</span></span><span class="sc">${G?ring(t,5):''}<span>${G?say+'<br><small>'+list(t)+'</small>':''}</span></span><span class="fo">${worst?I.bug(worst)+f.length+' found':''}</span><span class="num">${m.reduce((s,a)=>s+a.sent,0)}</span><span></span><span style="text-align:right;padding-right:5px">${G?'<button class="dots" data-dead data-tip="More for this group">•••</button>':''}</span>${G?runCell(v,m.some(active),'g'+g,0,'the group'):'<span class="run"></span>'}<span class="setup">${G?`<button data-setupg="${g}" data-tip="Set up scans for the group">${I.setup}</button>`:''}</span></div>`}
+let hold=false;
+function draw(){document.body.className='s'+style+(dark?' dark':'');$('#styles').innerHTML=STYLES.map((t,i)=>`<button data-style="${i}" class="${i==style?'on':''}">${t}</button>`).join('');document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('on',b.dataset.side==side));document.querySelectorAll('[data-dark]').forEach(b=>b.classList.toggle('on',!!+b.dataset.dark==dark));
+const t=tally(apis),pc=Math.floor((t.n.DONE||0)*100/(t.all+t.none||1));
+$('#host').innerHTML=`<span class="b">https://www.shop.test (${apis.length} APIs)</span>${ring(t,7,`<b>${pc}%</b>`)}<div><b style="font-size:14px">${t.n.DONE||0} of ${t.all} scans done</b><span class="soft">${t.none?`, ${t.none} API with no scans chosen`:''}</span><br><span class="soft">${list(t,'DONE')||'Nothing left to run'}</span></div><div class="end">${ticks.size?`<b>${ticks.size} API${ticks.size>1?'s':''} ticked</b><button class="b" data-clear>Clear ticks</button>`:''}</div>`;
+const cs={};apis.forEach(a=>cs[stage(a)]=(cs[stage(a)]||0)+1);const old=$('#find');
+if(!old)$('#bar').innerHTML='<input id="find" placeholder="Search path"><i></i><span id="chips" style="display:contents"></span>';
+$('#chips').innerHTML=Object.keys(WORD).filter(k=>cs[k]||filt.has(k)||['IDLE','RUN','WAIT','DONE'].includes(k)).map(k=>`<button class="chip ${filt.has(k)?'on':''}" data-f="${k}" ${cs[k]||filt.has(k)?'':'disabled'}><i class="dot ${k}" style="--c:var(--${k.toLowerCase()})"></i>${WORD[k]} ${cs[k]||0}</button>`).join('')+'<i></i>'+SEV.map(s=>{const n=apis.filter(a=>a.f.some(f=>f[1]==s)).length;return`<button class="chip ${sev.has(s)?'on':''}" data-s="${s}" ${n||sev.has(s)?'':'disabled'}>${I.bug(s)}${n}</button>`}).join('')+(filt.size||sev.size?`<button class="b" data-all>Show all ${apis.length}</button>`:'');
+let html=`<div class="g head"><span class="tk"><span style="width:8px"></span><button class="t ${ticks.size==apis.length?'on':ticks.size?'part':''}" data-tickall aria-label="Tick everything"></button></span><span>Order</span><span>Method</span><span>Path</span><span>Scans</span><span>Found</span><span class="num">Requests</span><span class="num">Status</span><span class="num">Length</span><span class="run">Run</span><span class="setup"></span></div>`,first=true;
+for(const g of[0,1,2,-1]){const l=members(g).filter(passes);if(!l.length)continue;html+=head(g,l,first)+l.map((a,i)=>row(a,i==l.length-1)).join('');first=false}
+const T=$('#table');T.className='scroll '+side;const y=T.scrollTop;T.innerHTML=html;T.scrollTop=y;
+const a=apis.find(a=>a.id==open)||apis[0];if(!a)return;
+$('#act').innerHTML=`<div><b>${a.m} ${esc(a.p)}</b><br><span class="soft">${a.held?'DELETE can remove data, so this API waits. Press ▶ in its Run column to scan it anyway.':a.why?a.why+'. Press ↻ in its Run column to try again.':WORD[stage(a)]+(a.g>=0?', number '+(members(a.g).indexOf(a)+1)+' in '+groups[a.g].n:'')}</span></div><button class="b" data-setup="${a.id}">${I.setup}Set up scans</button><button class="b" data-dead>Edit request</button><button class="b" data-undo ${undo?'':'disabled'}>Undo</button><button class="b" data-more="${a.id}">More</button>`;
+const f=a.f[0];$('#low').innerHTML=`<div><b>Original request</b><br><span class="soft">The scans start from this one, nothing added</span><p style="margin-top:10px" class="soft">Found on this API: ${a.f.length}</p>${a.f.map(f=>`<p style="display:flex;gap:7px;margin-top:6px">${I.bug(f[1])}<b>${f[0]}</b><span class="soft">${f[3]}</span></p>`).join('')}</div><div><b>Request</b><pre>${a.m} ${esc(a.p)} HTTP/1.1\nHost: www.shop.test\nUser-Agent: test${f?`\n<mark>${f[0]}: zwrtxqva</mark>`:''}</pre></div><div><b>Response</b><pre>${a.jobs.length?`HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "items": [],\n  "next": "https://${f?'<mark>zwrtxqva</mark>':'www.shop.test'}${esc(a.p)}"\n}`:'No response yet. It is fetched when the first scan starts.'}</pre></div>`}
+function closePop(){document.querySelectorAll('.pop').forEach(p=>p.remove())}
+function pop(html,x0,y0,cls=''){closePop();const p=document.createElement('div');p.className='pop '+cls;p.innerHTML=html;document.body.append(p);p.style.left=Math.max(8,Math.min(x0,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.max(8,Math.min(y0,innerHeight-p.offsetHeight-8))+'px';return p}
+function menu(a,x0,y0){const l=ticks.has(a.id)&&ticks.size>1?apis.filter(b=>ticks.has(b.id)):[a];
+pop(`<button data-setup="${a.id}">Set up scans</button><button data-dead>Edit request</button><button data-dead>Move to group</button><hr><button data-dead>Send to Repeater</button><button data-dead>Send to Intruder</button><button data-dead>Copy URL</button><hr><button data-dead>Highlight</button><button data-dead>Add note</button><hr><button class="red" data-del="${l.map(b=>b.id)}">${l.length>1?`Remove ${l.length} APIs from the list`:'Remove from the list'}</button>`,x0,y0)}
+function setup(a,at){const l=a.g>=0&&at.group?members(a.g):[a],r=at.getBoundingClientRect?at.getBoundingClientRect():{left:300,bottom:300};const p=pop(`<b>Set up scans</b><br><span class="soft">${l.length>1?groups[a.g].n+', '+l.length+' APIs':a.m+' '+esc(a.p)}</span>${KINDS.map(k=>`<label><input type="checkbox" value="${k}" ${l.some(b=>b.jobs.some(j=>j.k==k))?'checked':''}>${k}</label>`).join('')}<div><button data-close>Close</button></div><p class="soft" style="margin-top:8px">Nothing is sent until you press ▶ in the Run column.</p>`,r.left-300,r.bottom+4,'dlg');
+p.onchange=e=>{for(const b of l){const j=b.jobs.find(j=>j.k==e.target.value);if(e.target.checked&&!j)b.jobs.push({k:e.target.value,s:active(b)?'WAIT':'READY',p:0});if(!e.target.checked&&j)b.jobs.splice(b.jobs.indexOf(j),1)}draw()}}
+const flip=(s,v)=>s.delete(v)||s.add(v);
+addEventListener('mousedown',()=>hold=true,true);addEventListener('mouseup',()=>setTimeout(()=>hold=false),true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-row]');if(!e.target.closest('.pop'))closePop();if(!b)return;const d=b.dataset;$('#tip').hidden=true;
+if(d.style)style=+d.style;else if(d.dark)dark=!!+d.dark;else if('reset'in d)return reset();
+else if(d.go||d.stop){const k=d.go||d.stop,n=+k.slice(1);if(k[0]=='g')return doIt(d.go?gverb(n):'Stop',members(n),b);const a=apis.find(a=>a.id==n);return doIt(d.go?verb(a):'Stop',ticks.has(n)&&(d.stop||verb(a)!='Choose scans')?apis.filter(b=>ticks.has(b.id)):[a],b)}
+else if(d.tick)flip(ticks,+d.tick);else if(d.tickg){const l=members(+d.tickg).filter(passes),all=l.every(a=>ticks.has(a.id));l.forEach(a=>all?ticks.delete(a.id):ticks.add(a.id))}
+else if('tickall'in d)ticks=new Set(ticks.size==apis.length?[]:apis.map(a=>a.id));else if('clear'in d)ticks.clear();
+else if(d.setup)return setup(apis.find(a=>a.id==d.setup),b);else if(d.setupg){b.group=true;return setup(members(+d.setupg)[0],b)}
+else if(d.f)flip(filt,d.f);else if(d.s)flip(sev,d.s);else if('all'in d){filt.clear();sev.clear()}
+else if(d.more){const r=b.getBoundingClientRect();return menu(apis.find(a=>a.id==d.more),r.left,r.bottom+3)}
+else if(d.del){const was=apis,l=d.del.split(',').map(Number);undo=()=>{apis=was};apis=apis.filter(a=>!l.includes(a.id));l.forEach(i=>ticks.delete(i));closePop()}
+else if('undo'in d){undo();undo=null}else if('close'in d||'dead'in d)return closePop();
+else if(d.row)open=+d.row;draw()});
+document.addEventListener('contextmenu',e=>{const r=e.target.closest('[data-row]');if(!r)return;e.preventDefault();open=+r.dataset.row;draw();menu(apis.find(a=>a.id==open),e.clientX,e.clientY)});
+document.addEventListener('input',e=>{if(e.target.id=='find'){window.q=e.target.value;draw()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closePop()});
+let tipAt=null,mx=0,my=0;
+function tip(){const el=document.elementFromPoint(mx,my),b=el&&el.closest('[data-tip]'),T=$('#tip');T.hidden=!b;if(!b)return;T.textContent=b.dataset.tip;const r=b.getBoundingClientRect();T.style.left=Math.max(6,Math.min(r.left+r.width/2-T.offsetWidth/2,innerWidth-T.offsetWidth-6))+'px';T.style.top=(r.bottom+30>innerHeight?r.top-T.offsetHeight-5:r.bottom+5)+'px'}
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;tip()});
+reset();setInterval(()=>{if(!hold&&step(1.5)&&!document.hidden){draw();tip()}},400);
+</script></body></html>
