@@ -3,7 +3,8 @@ plugins {
 }
 
 group = 'com.trntd.param0w0le'
-version = '1.0'
+// ban release lay so tu tag, vi du -PreleaseVersion=1.2.0
+version = findProperty('releaseVersion') ?: '1.0'
 
 repositories {
     mavenCentral()
@@ -29,6 +30,7 @@ tasks.withType(JavaCompile).configureEach {
 jar {
     archiveBaseName.set(project.name)
     archiveVersion.set('')
+    manifest { attributes 'Implementation-Title': project.name, 'Implementation-Version': project.version }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     // dong goi cac thu vien runtime (neu sau nay them) vao mot jar duy nhat
     from {
