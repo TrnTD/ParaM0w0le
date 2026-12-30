@@ -215,6 +215,10 @@ Test dùng `support/Stage` (danh sách API đủ mọi tình trạng, để ch�
 - Danh sách có ô tìm phải mở bằng `ui/kit/Pop`, không dùng JPopupMenu, vì popup thường không nhận được chữ gõ vào.
 - 5 cài đặt cũ bị bỏ, lý do hiện ở cuối tab Settings.
 
+## Ra bản mới
+
+Commit vào `main`, rồi đẩy một tag dạng `v1.2.3`. GitHub tự build, chạy hết test, kiểm tra jar và đăng release (`.github/workflows/release.yml`, `.github/scripts/check_jar.py`). Tag quyết định số bản, không cần sửa `build.gradle`. Test bấm trên giao diện thật nên chạy trên máy Windows của GitHub, không phải Ubuntu. Có test lỗi thì không có release nào được đăng.
+
 ## Khác Param Miner
 
 - So sánh thêm danh sách khoá JSON và danh sách thẻ XML trong response.
